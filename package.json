@@ -1,0 +1,20 @@
+{
+  "name": "complete-node",
+  "version": "1.0.0",
+  "description": "",
+  "main": "backend.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "fs": "^0.0.1-security",
+    "os": "^0.1.2",
+    "syntax-postman": "^1.0.1"
+  }
+}
