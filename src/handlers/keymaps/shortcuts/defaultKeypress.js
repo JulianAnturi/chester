@@ -4,12 +4,12 @@ import { updateDisplay } from "../../../ui/render.js";
 import { editField } from "../../editField.js";
 
 export async function defaultKeypress(ch, key, state, screen, elements) {
-
+    
+    //exit
     if (key.name === 'escape' || (key.ctrl && key.name === 'c')) {
         process.exit(0);
     }
-    if (state.loading) return
-
+    //jump between inputs
     if (key.name === 'tab') {
         const order = ['url', 'method', 'headers', 'body'];
 
@@ -17,6 +17,7 @@ export async function defaultKeypress(ch, key, state, screen, elements) {
 
         return updateDisplay(screen, elements, state);
     }
+    //send request
     if (key.name === 'enter') {
         state.loading = true;
 
@@ -37,10 +38,14 @@ export async function defaultKeypress(ch, key, state, screen, elements) {
         )
         return updateDisplay(screen, elements, state);
     }
+
+    if (state.loading) return
+
     if (['url', 'headers', 'body'].includes(state.focus)) {
         editField(state, state.focus, ch, key)
         return updateDisplay(screen, elements, state);
     }
+    //change method
     if (state.focus === 'method') {
         let i = HTTP_METHOD_LIST.indexOf(state.method)
 
