@@ -1,0 +1,26 @@
+import Database from 'better-sqlite3';
+import path from 'node:path';
+import fs from 'node:fs'
+import os from 'node:os'
+
+let db = null
+
+export function getDatabase() {
+    if (db) {
+        return db
+    }
+
+    const dataDir = path.join(
+        os.homedir(),
+        '.synpost'
+    );
+    fs.mkdirSync(dataDir, {
+        recursive: true
+    });
+
+    const databasePath = path.join(dataDir, '.synpost');
+
+    db = new Database(databasePath);
+    db.pragma('journal_mode = WAL');
+    db.pragma('foreign_keys = ON');
+}
