@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert'
-import { editField } from '../src/handlers/editField.js'
-
+import { editField} from '../../src/handlers/editField.js';
 test('insterts a character at cursor position', () => {
     const state = {
         url: 'abc',

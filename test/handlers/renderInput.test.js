@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert'
 
-import { renderInput } from '../src/utils/renderInput.js';
+import { renderInput} from '../../src/utils/renderInput.js'
 
 test('renders unfocused input', () => {
     const result =
