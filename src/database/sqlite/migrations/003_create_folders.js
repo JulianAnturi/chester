@@ -1,4 +1,4 @@
-export const name = "002_create_folders";
+export const name = "003_create_folders";
 
 export function up({ db }) {
     db.exec(`

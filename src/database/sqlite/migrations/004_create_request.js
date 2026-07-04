@@ -1,4 +1,4 @@
-export const name = "002_create_requests";
+export const name = "004_create_requests";
 
 export function up({ db }) {
     db.exec(`
