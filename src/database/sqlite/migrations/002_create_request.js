@@ -8,7 +8,6 @@ export function up({ db }) {
             description TEXT,
             method TEXT ,
             url TEXT ,
-            headers TEXT,
             folder_id INTEGER,
             FOREIGN KEY (folder_id) REFERENCES folders(id) ON DELETE CASCADE,
             created_at TEXT NOT NULL,
