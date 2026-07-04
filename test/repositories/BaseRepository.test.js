@@ -19,7 +19,7 @@ const createRepository = async (intWorkSpace = 1) => {
             'updated_at'
         ]
     );
-    if (!typeof intWorkSpace === 'number' && intWorkSpace <= 0)
+    if (typeof intWorkSpace !== 'number' || intWorkSpace <= 0)
         throw new Error('intworkspaces must be a number greater than 0');
 
     const now = new Date().toISOString();
