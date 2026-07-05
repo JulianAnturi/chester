@@ -23,4 +23,5 @@ export function getDatabase() {
     db = new Database(databasePath);
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
+    return db;
 }

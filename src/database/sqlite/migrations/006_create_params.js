@@ -9,9 +9,9 @@ export function up({ db }) {
             description TEXT,
             enabled boolean,
             request_id INTEGER,
-            FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE CASCADE,
             created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE CASCADE
         );
     `);
 }

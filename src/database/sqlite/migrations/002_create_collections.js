@@ -7,9 +7,9 @@ export function up({ db }) {
             name TEXT NOT NULL,
             description TEXT,
             workspace_id INTEGER NOT NULL,
-            FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
             created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
         );
     `);
 }

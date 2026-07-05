@@ -5,7 +5,8 @@
   "main": "backend.js",
   "scripts": {
     "test": "node --test test/**/*.test.js",
-    "dev": "node src/index.js"
+    "dev": "node src/index.js",
+    "migrate": "node src/database/sqlite/migrate.js"
   },
   "keywords": [],
   "author": "",

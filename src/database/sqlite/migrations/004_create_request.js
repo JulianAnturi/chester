@@ -9,9 +9,9 @@ export function up({ db }) {
             method TEXT ,
             url TEXT ,
             folder_id INTEGER,
-            FOREIGN KEY (folder_id) REFERENCES folders(id) ON DELETE CASCADE,
             created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (folder_id) REFERENCES folders(id) ON DELETE CASCADE
         );
     `);
 }

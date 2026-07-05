@@ -45,6 +45,7 @@ export async function migrate(
         if (executed.includes(migrationName)) {
             continue;
         }
+        try{
 
         const executeMigration = db.transaction(() => {
 
@@ -61,10 +62,13 @@ export async function migrate(
         });
 
         executeMigration();
-        return { success: true, migration: migrationName };
+
         if (!silent) {
             console.log(`✓ ${migrationName}`);
         }
+        }catch(err){
+            console.error(`Error executing migration ${migrationName}:`, err);
+            throw err;
+        }
     }
-
 }

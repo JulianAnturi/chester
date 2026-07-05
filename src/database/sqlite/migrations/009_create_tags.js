@@ -5,7 +5,7 @@ export function up({ db }) {
         CREATE TABLE IF NOT EXISTS tags (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name varchar ,
-            color varchar ,
+            color varchar
         );
     `);
 }

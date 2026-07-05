@@ -8,10 +8,10 @@ export function up({ db }) {
             description TEXT,
             collection_id INTEGER NOT NULL,
             parent_folder_id INTEGER,
-            FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE,
-            FOREIGN KEY (parent_folder_id) REFERENCES folders(id) ON DELETE CASCADE,
             created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE,
+            FOREIGN KEY (parent_folder_id) REFERENCES folders(id) ON DELETE CASCADE
         );
     `);
 }

@@ -8,9 +8,9 @@ export function up({ db }) {
             key varchar,
             value TEXT,
             enabled boolean,
-            FOREIGN KEY (environment_id) REFERENCES environments(id) ON DELETE CASCADE,
             created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (environment_id) REFERENCES environments(id) ON DELETE CASCADE
         );
     `);
 }
