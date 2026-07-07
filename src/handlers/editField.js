@@ -1,4 +1,4 @@
-import { moveWordLeft, moveWordRight } from "../utils/cursorMovement.js";
+import { moveWordLeft, moveWordRight, moveStart, moveEnd } from "../utils/cursorMovement.js";
 
 export function editField(state, field, ch, key) {
     let text = state[field] || ''
@@ -14,12 +14,19 @@ export function editField(state, field, ch, key) {
         cur = moveWordRight(text, cur);
     }
 
-    if (key.name === 'left') {
+    else if (key.name === 'left') {
         cur = Math.max(0, cur - 1)
     }
 
     else if (key.name === 'right') {
         cur = Math.min(text.length, cur + 1)
+    }
+    else if (key.name === 'home') {
+        cur = moveStart(text, cur);
+    }
+
+    else if (key.name === 'end') {
+        cur = moveEnd(text, cur);
     }
     else if (key.name === 'backspace' && cur > 0) {
         text = text.slice(0, cur - 1) + text.slice(cur)
