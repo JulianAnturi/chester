@@ -1,3 +1,5 @@
+import { BaseRepository } from "./BaseRepository.js";
+
 export class FolderRepository extends BaseRepository {
 
     constructor (db){
@@ -11,5 +13,11 @@ export class FolderRepository extends BaseRepository {
                 'updated_at'
             ]
         );
+    }
+
+    findByCollection(collectionId){
+        return this.db
+        .prepare('SELECT * FROM folders WHERE collection_id = ?')
+        .all(collectionId)
     }
 }

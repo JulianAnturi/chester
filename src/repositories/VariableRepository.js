@@ -1,3 +1,5 @@
+import { BaseRepository } from "./BaseRepository.js";
+
 export class VariableRepository extends BaseRepository {
 
     constructor(db) {
@@ -6,7 +8,9 @@ export class VariableRepository extends BaseRepository {
                 'environment_id',
                 'key',
                 'value',
-                'enabled'
+                'enabled',
+                'created_at',
+                'updated_at'
             ]
         );
     }

@@ -1,4 +1,5 @@
-export class TagRepository extends BaseRepository {
+import { BaseRepository } from "./BaseRepository.js";
+export class RequestTagRepository extends BaseRepository {
 
     constructor(db) {
         super(db, 'requests_tags',
@@ -7,5 +8,31 @@ export class TagRepository extends BaseRepository {
                 'tag_id',
             ]
         );
+    }
+    create(data) {
+        data = this.filterColumns(data);
+        this.validateData(data);
+        const columns = Object.keys(data);
+        const values = Object.values(data);
+
+        const placeholders = columns
+            .map(() => '?').join(', ');
+
+        const sql = `INSERT INTO ${this.table} 
+        (${columns.join(', ')})
+        VALUES (${placeholders})`;
+
+        this.db.prepare(sql).run(...values);
+
+        return {
+            request_id: values[0],
+            tag_id: values[1]
+        };
+    }
+
+    findByRequestAndTag(requestId, tagId) {
+        return this.db
+            .prepare(`SELECT * FROM ${this.table} WHERE request_id = ? AND tag_id = ?`)
+            .get(requestId, tagId);
     }
 }

@@ -1,3 +1,4 @@
+import { BaseRepository } from "./BaseRepository";
 export class AuthorizationRepository extends BaseRepository {
 
     constructor(db) {
