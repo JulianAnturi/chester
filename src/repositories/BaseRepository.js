@@ -15,8 +15,8 @@ export class BaseRepository {
 
     //HINT: TESTED
     create(data) {
-        data = this.#filterColumns(data);
-        this.#validateData(data);
+        data = this.filterColumns(data);
+        this.validateData(data);
         const columns = Object.keys(data);
         const values = Object.values(data);
 
@@ -27,13 +27,13 @@ export class BaseRepository {
         (${columns.join(', ')})
         VALUES (${placeholders})`;
 
-        const {lastInsertRowid} = this.db.prepare(sql).run(...values);
+        const { lastInsertRowid } = this.db.prepare(sql).run(...values);
         return this.findById(lastInsertRowid);
     }
 
     update(id, data) {
-        data = this.#filterColumns(data);
-        this.#validateData(data);
+        data = this.filterColumns(data);
+        this.validateData(data);
         const columns = Object.keys(data);
         const values = Object.values(data);
 
@@ -48,13 +48,12 @@ export class BaseRepository {
         return this.db.prepare(`DELETE FROM ${this.table} WHERE id = ?`).run(id);
     }
 
-    #filterColumns(data) {
+    filterColumns(data) {
         return Object.fromEntries(
             Object.entries(data).filter(([key]) => this.columns.includes(key))
         );
     }
-    #validateData(data) {
-        return Object.keys(data);
+    validateData(data) {
         if (Object.keys(data).length === 0) {
             throw new Error(
                 `No valid columns provided for table "${this.table}".`

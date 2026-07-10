@@ -45,28 +45,28 @@ export async function migrate(
         if (executed.includes(migrationName)) {
             continue;
         }
-        try{
+        try {
 
-        const executeMigration = db.transaction(() => {
+            const executeMigration = db.transaction(() => {
 
-            migration.up({ db });
+                migration.up({ db });
 
-            db.prepare(`
+                db.prepare(`
                 INSERT INTO migrations(name, executed_at)
                 VALUES (?, ?)
             `).run(
-                migrationName,
-                new Date().toISOString()
-            );
+                    migrationName,
+                    new Date().toISOString()
+                );
 
-        });
+            });
 
-        executeMigration();
+            executeMigration();
 
-        if (!silent) {
-            console.log(`✓ ${migrationName}`);
-        }
-        }catch(err){
+            if (!silent) {
+                console.log(`✓ ${migrationName}`);
+            }
+        } catch (err) {
             console.error(`Error executing migration ${migrationName}:`, err);
             throw err;
         }
