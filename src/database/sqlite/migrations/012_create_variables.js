@@ -7,7 +7,7 @@ export function up({ db }) {
             environment_id varchar ,
             key varchar,
             value TEXT,
-            enabled boolean,
+            enabled INTEGER,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL,
             FOREIGN KEY (environment_id) REFERENCES environments(id) ON DELETE CASCADE

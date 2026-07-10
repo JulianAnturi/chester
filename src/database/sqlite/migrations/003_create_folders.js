@@ -6,7 +6,7 @@ export function up({ db }) {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             description TEXT,
-            collection_id INTEGER NOT NULL,
+            collection_id INTEGER,
             parent_folder_id INTEGER,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL,
