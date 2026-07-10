@@ -7,7 +7,7 @@ import { BaseRepository } from '../../src/repositories/BaseRepository.js'
 const createRepository = async (intWorkSpace = 1) => {
 
     const db = createTestDatabase();
-    const migration = await migrate(db, { silent: false });
+    const migration = await migrate(db, { silent: true });
 
     const repository = new BaseRepository(
         db,
