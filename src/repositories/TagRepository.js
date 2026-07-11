@@ -1,33 +1,45 @@
 import { BaseRepository } from "./BaseRepository.js";
+
 export class TagRepository extends BaseRepository {
-
     constructor(db) {
-        super(db, 'tags',
-            [
-                'name',
-                'color',
-            ]
-        );
+        super(db, 'tags', ['name', 'color']);
     }
 
+    /**
+     * Attach a tag to a request
+     * @param {number} tagId - ID of the tag
+     * @param {number} requestId - ID of the request
+     * @returns {Object} The inserted row info
+     */
     attach(tagId, requestId) {
-        db.prepare(`INSERT INTO requests_tags (tag_id, request_id) Values (${tagId, requestId})`);
+        const sql = `INSERT INTO requests_tags (tag_id, request_id) VALUES (?, ?)`;
+        return this.db.prepare(sql).run(tagId, requestId);
     }
 
+    /**
+     * Detach a tag from a request
+     * @param {number} tagId - ID of the tag
+     * @param {number} requestId - ID of the request
+     * @returns {Object} The delete result (changes)
+     */
     detach(tagId, requestId) {
-        db.prepare(`DELETE FROM requests_tags WHERE tag_id = ${tagId} AND request_id = ${requestId}`);
+        const sql = `DELETE FROM requests_tags WHERE tag_id = ? AND request_id = ?`;
+        return this.db.prepare(sql).run(tagId, requestId);
     }
 
+    /**
+     * Find all tags attached to a request
+     * @param {number} requestId - ID of the request
+     * @returns {Array} Array of tag objects
+     */
     findByRequestId(requestId) {
-        try {
-            return this.db
-                .prepare(`
-                    SELECT t.* FROM tags t 
-                    INNER JOIN requests_tags rt on t.id = rt.tag_id
-                    WHERE rt.request_id = ?
-            `).all(requestId);
-        } catch (err) {
-
-        }
+        return this.db
+            .prepare(`
+                SELECT t.* 
+                FROM tags t 
+                INNER JOIN requests_tags rt ON t.id = rt.tag_id
+                WHERE rt.request_id = ?
+            `)
+            .all(requestId);
     }
 }
