@@ -1,5 +1,6 @@
 import { HTTP_METHOD_LIST } from "../../../constants/methods.js";
 import { makeRequest } from "../../../services/request.js";
+import  MakeRequest  from "../../../services/requestService/MakeRequestService.js";
 import { updateDisplay } from "../../../ui/render.js";
 import { editField } from "../../editField.js";
 
@@ -23,9 +24,9 @@ export async function defaultKeypress(ch, key, state, screen, elements) {
 
         elements.output.setContent('{yellow-fg}Waiting for response... {/}')
         screen.render()
-
-        const result = await makeRequest(state);
-
+        const makeRequest = new MakeRequest();
+        const result = await makeRequest.makeRequest(state);
+        
         state.loading = false;
         if (!result.ok) {
             elements.output.setContent(`{red-fg}Error: ${result.error}{/}`)

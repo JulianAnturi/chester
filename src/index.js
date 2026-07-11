@@ -8,7 +8,6 @@ import { createLayout } from './ui/layout.js';
 import { createScreen } from './ui/screen.js';
 import { updateDisplay } from './ui/render.js';
 import { editField } from './handlers/editField.js';
-import { makeRequest } from './services/request.js';
 import { registerKeypresHandler } from './handlers/keypress.js';
 
 const screen = createScreen();
