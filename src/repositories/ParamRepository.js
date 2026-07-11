@@ -1,4 +1,6 @@
-export class paramRepository extends BaseRepository {
+import { BaseRepository } from "./BaseRepository.js";
+
+export class ParamRepository extends BaseRepository {
 
     constructor (db){
         super(db, 'params',
@@ -12,5 +14,12 @@ export class paramRepository extends BaseRepository {
                 'updated_at'
             ]
         );
+    }
+
+    findByRequest(requestId){
+
+        return this.db
+            .prepare('SELECT * FROM params where request_id = ?')
+            .all(requestId)
     }
 }

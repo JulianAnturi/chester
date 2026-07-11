@@ -1,6 +1,8 @@
+import { BaseRepository } from "./BaseRepository.js";
+
 export class HeaderRepository extends BaseRepository {
 
-    constructor (db){
+    constructor(db) {
         super(db, 'headers',
             [
                 'key',
@@ -13,4 +15,11 @@ export class HeaderRepository extends BaseRepository {
             ]
         );
     }
+
+    findByRequest(requestId) {
+        return this.db
+            .prepare('SELECT * FROM headers where request_id = ?')
+            .all(requestId)
+    }
+
 }
