@@ -1,10 +1,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { migrate } from '../../src/database/sqlite/migrate.js';
-import { createTestDatabase } from '../helpers/createTestDatabase.js';
-import { TagRepository } from '../../src/repositories/TagRepository.js';
-import { RequestTagRepository } from '../../src/repositories/RequestTagRepository.js';
-import { RequestRepository } from '../../src/repositories/RequestRepository.js';
+import migrate from '../../src/database/sqlite/migrate.js';
+import createTestDatabase from '../helpers/createTestDatabase.js';
+import TagRepository from '../../src/repositories/TagRepository.js';
+import RequestTagRepository from '../../src/repositories/RequestTagRepository.js';
+import RequestRepository from '../../src/repositories/RequestRepository.js';
 
 describe('TagRepository', () => {
 
@@ -154,7 +154,7 @@ describe('TagRepository', () => {
 
         // Detach should return an object with 'changes' property
         const result = tagRepo.detach(tags[0].id, request.id);
-        assert.ok(result.changes === 1); 
+        assert.ok(result.changes === 1);
 
         // Detach again should return changes = 0
         const resultAgain = tagRepo.detach(tags[0].id, request.id);

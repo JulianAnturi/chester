@@ -1,4 +1,4 @@
-export class BaseRepository {
+export default class BaseRepository {
     constructor(db, table, columns) {
         this.db = db;
         this.table = table;

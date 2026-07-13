@@ -1,6 +1,6 @@
-import { BaseRepository } from "./BaseRepository.js";
+import BaseRepository from "./BaseRepository.js";
 
-export class RequestRepository extends BaseRepository {
+export default class RequestRepository extends BaseRepository {
 
     constructor(db) {
         super(db, 'requests',

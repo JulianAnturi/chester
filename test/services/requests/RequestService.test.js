@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { RequestService } from '../../../src/services/requestService/RequestService.js';
+import RequestService from '../../../src/services/requestService/RequestService.js';
 
 describe('RequestService', () => {
   const originalRequestId = 123;

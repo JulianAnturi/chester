@@ -2,14 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { getDatabase } from './connection.js';
+import getDatabase from './connection.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const MIGRATIONS_PATH = path.join(__dirname, 'migrations');
 
-export async function migrate(
+export default async function migrate(
     db = getDatabase(),
     { silent = false } = {}
 ) {

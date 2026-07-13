@@ -1,4 +1,4 @@
-import { migrate } from '../database/sqlite/migrate.js'
+import migrate from '../database/sqlite/migrate.js'
 
 await migrate();
 

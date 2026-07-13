@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { createTestDatabase } from '../helpers/createTestDatabase.js'
-import { migrate } from '../../src/database/sqlite/migrate.js';
+import createTestDatabase from '../helpers/createTestDatabase.js'
+import migrate from '../../src/database/sqlite/migrate.js';
 
 describe('migrate - migrations', () => {
 

@@ -1,21 +1,26 @@
-// src/services/RequestService.js
-import { RequestTagRepository } from '../../repositories/RequestTagRepository.js';
-import { RequestRepository } from '../../repositories/RequestRepository.js';
-import { HeaderRepository } from '../../repositories/HeaderRepository.js';
-import { ParamRepository } from '../../repositories/ParamRepository.js';
-import { BodyRepository } from '../../repositories/BodyRepository.js';
+import RequestTagRepository from '../../repositories/RequestTagRepository.js';
+import RequestRepository from '../../repositories/RequestRepository.js';
+import HeaderRepository from '../../repositories/HeaderRepository.js';
+import ParamRepository from '../../repositories/ParamRepository.js';
+import BodyRepository from '../../repositories/BodyRepository.js';
+import HttpClient from './HttpClient.js';
 
-export class RequestService  {
+export default class RequestService {
   /**
    * @param {Object} [repositories] - Optional injected repositories.
-   * @param {RequestRepository} [repositories.request]
-   * @param {HeaderRepository} [repositories.header]
-   * @param {ParamRepository} [repositories.param]
-   * @param {BodyRepository} [repositories.body]
-   * @param {RequestTagRepository} [repositories.tag]
+   * @param RequestRepository [repositories.request]
+   * @param HeaderRepository [repositories.header]
+   * @param ParamRepository [repositories.param]
+   * @param BodyRepository [repositories.body]
+   * @param RequestTagRepository [repositories.tag]
    */
-  constructor(repositories = null) {
+  constructor(
+    repositories = null,
+    httpClient
+
+  ) {
     this.repositories = repositories;
+    this.httpClient = HttpClient;
   }
 
   /**

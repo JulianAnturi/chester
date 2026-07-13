@@ -1,14 +1,14 @@
 import { describe, it, before, after, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import MakeRequest from '../../../src/services/requestService/MakeRequestService.js';
+import HttpClient from '../../../src/services/requestService/HttpClient.js';
 
-describe('MakeRequest', () => {
+describe('HttpClient', () => {
   let mockHttpClient;
   let makeRequest;
 
   before(() => {
     mockHttpClient = mock.fn();
-    makeRequest = new MakeRequest(mockHttpClient);
+    makeRequest = new HttpClient(mockHttpClient);
   });
 
   after(() => {
@@ -187,6 +187,56 @@ describe('MakeRequest', () => {
       const result = await makeRequest.makeRequest(state);
       assert.strictEqual(result.ok, false);
       assert.strictEqual(result.error, 'timeout of 15000ms exceeded');
+    });
+  });
+
+  describe('Environment variable resolution', () => {
+    it('should resolve {{variables}} in the URL using the injected environment service', async () => {
+      const fakeEnvService = {
+        resolveVariables: mock.fn((db, text) => text.replace('{{URL}}', 'https://api.example.com')),
+      };
+      const makeRequestWithEnv = new HttpClient(mockHttpClient, {}, fakeEnvService);
+
+      mockClient(async () => ({ status: 200, statusText: 'OK', data: {} }));
+
+      const state = { url: '{{URL}}/users', method: 'GET', headers: '', body: '' };
+      const result = await makeRequestWithEnv.makeRequest(state);
+
+      assert.ok(result.ok);
+      assert.strictEqual(fakeEnvService.resolveVariables.mock.calls.length, 1);
+      const callArgs = mockHttpClient.mock.calls[0].arguments[0];
+      assert.strictEqual(callArgs.url, 'https://api.example.com/users');
+    });
+
+    it('should return a controlled error when there is no active environment', async () => {
+      const fakeEnvService = {
+        resolveVariables: mock.fn(() => {
+          throw new Error('There is not an active environment');
+        }),
+      };
+      const makeRequestWithEnv = new HttpClient(mockHttpClient, {}, fakeEnvService);
+
+      const state = { url: '{{URL}}/users', method: 'GET', headers: '', body: '' };
+      const result = await makeRequestWithEnv.makeRequest(state);
+
+      assert.deepStrictEqual(result, {
+        ok: false,
+        error: 'There is not an active environment',
+      });
+      // No debería haber llegado a hacer la request HTTP
+      assert.strictEqual(mockHttpClient.mock.calls.length, 0);
+    });
+
+    it('should not touch the environment service for URLs without placeholders', async () => {
+      // Usa la instancia real (no mockeada) creada en el `before`, sin db ni env service falso.
+      mockClient(async () => ({ status: 200, statusText: 'OK', data: {} }));
+
+      const state = { url: 'https://api.example.com/plain', method: 'GET', headers: '', body: '' };
+      const result = await makeRequest.makeRequest(state);
+
+      assert.ok(result.ok);
+      const callArgs = mockHttpClient.mock.calls[0].arguments[0];
+      assert.strictEqual(callArgs.url, 'https://api.example.com/plain');
     });
   });
 

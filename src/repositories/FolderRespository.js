@@ -1,6 +1,6 @@
-import { BaseRepository } from "./BaseRepository.js";
+import BaseRepository from "./BaseRepository.js";
 
-export class FolderRepository extends BaseRepository {
+export default class FolderRepository extends BaseRepository {
 
     constructor (db){
         super(db, 'folders',

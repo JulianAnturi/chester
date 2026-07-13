@@ -5,7 +5,7 @@ import os from 'node:os'
 
 let db = null
 
-export function getDatabase() {
+export default function getDatabase() {
     if (db) {
         return db
     }

@@ -1,11 +1,11 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { migrate } from '../../src/database/sqlite/migrate.js';
-import { TagRepository } from '../../src/repositories/TagRepository.js';
-import { createTestDatabase } from '../helpers/createTestDatabase.js';
-import { RequestRepository } from '../../src/repositories/RequestRepository.js';
-import { FolderRepository } from '../../src/repositories/FolderRespository.js';
-import { RequestTagRepository } from '../../src/repositories/RequestTagRepository.js';
+import migrate from '../../src/database/sqlite/migrate.js';
+import TagRepository from '../../src/repositories/TagRepository.js';
+import createTestDatabase from '../helpers/createTestDatabase.js';
+import RequestRepository from '../../src/repositories/RequestRepository.js';
+import FolderRepository from '../../src/repositories/FolderRespository.js';
+import RequestTagRepository from '../../src/repositories/RequestTagRepository.js';
 
 describe('RequestRepository', () => {
 

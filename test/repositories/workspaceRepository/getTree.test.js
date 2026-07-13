@@ -1,12 +1,12 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { migrate } from '../../../src/database/sqlite/migrate.js';
-import { createTestDatabase } from '../../helpers/createTestDatabase.js';
-import { WorkspaceRepository } from '../../../src/repositories/WorkspaceRepository.js';
-import { CollectionRepository } from '../../../src/repositories/CollectionRepository.js';
-import { FolderRepository } from '../../../src/repositories/FolderRespository.js';
-import { RequestRepository } from '../../../src/repositories/RequestRepository.js';
-import { TagRepository } from '../../../src/repositories/TagRepository.js';
+import migrate from '../../../src/database/sqlite/migrate.js';
+import createTestDatabase from '../../helpers/createTestDatabase.js';
+import WorkspaceRepository from '../../../src/repositories/WorkspaceRepository.js';
+import CollectionRepository from '../../../src/repositories/CollectionRepository.js';
+import FolderRepository from '../../../src/repositories/FolderRespository.js';
+import RequestRepository from '../../../src/repositories/RequestRepository.js';
+import TagRepository from '../../../src/repositories/TagRepository.js';
 
 describe('Workspace - getTree', () => {
 

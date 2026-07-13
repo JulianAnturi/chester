@@ -1,5 +1,6 @@
-import { BaseRepository } from "./BaseRepository.js";
-export class RequestTagRepository extends BaseRepository {
+import BaseRepository from "./BaseRepository.js";
+
+export default class RequestTagRepository extends BaseRepository {
 
     constructor(db) {
         super(db, 'requests_tags',
@@ -29,7 +30,6 @@ export class RequestTagRepository extends BaseRepository {
             tag_id: values[1]
         };
     }
-    //TODO: reparar este test con el metodo all instead get
     findByRequestAndTag(requestId, tagId) {
         return this.db
             .prepare(`SELECT * FROM ${this.table} WHERE request_id = ? AND tag_id = ?`)

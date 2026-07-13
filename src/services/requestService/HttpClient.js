@@ -1,28 +1,34 @@
 import axios from 'axios';
+import EnvironmentService from '../EnvironmentService.js';
 
-export default class MakeRequest {
-
-  constructor(httpClient = axios) {
+export default class HttpClient {
+  constructor(httpClient = axios, db = null, environmentService = new EnvironmentService()) {
     this.httpClient = httpClient;
+    this.db = db;
+    this.envService = environmentService;
   }
 
   async makeRequest(state) {
     const urlResult = this._validateUrl(state.url);
     if (!urlResult.ok) return urlResult;
 
+    let resolvedUrl;
+    try {
+      resolvedUrl = this.envService.resolveVariables(this.db, urlResult.url);
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+
     const headersResult = this._parseHeaders(state.headers);
     if (!headersResult.ok) return headersResult;
-
     const bodyResult = this._parseBody(state.body, state.method);
     if (!bodyResult.ok) return bodyResult;
-
     const config = this._buildConfig({
       method: state.method,
-      url: urlResult.url,
+      url: resolvedUrl,
       headers: headersResult.headers,
       data: bodyResult.data,
     });
-
     return this._executeRequest(config);
   }
 

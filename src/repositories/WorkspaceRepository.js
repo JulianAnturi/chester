@@ -1,6 +1,6 @@
-import { BaseRepository } from "./BaseRepository.js";
+import BaseRepository from "./BaseRepository.js";
 
-export class WorkspaceRepository extends BaseRepository {
+export default class WorkspaceRepository extends BaseRepository {
     constructor(db) {
         super(db, 'workspaces', [
             'name',

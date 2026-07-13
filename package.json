@@ -1,5 +1,8 @@
 {
-  "name": "complete-node",
+  "name": "chester",
+  "bin": {
+    "chester": "./src/cli.js"
+  },
   "version": "1.0.0",
   "description": "",
   "main": "backend.js",
@@ -14,6 +17,7 @@
   "type": "module",
   "dependencies": {
     "better-sqlite3": "^12.11.1",
+    "blessed": "^0.1.81",
     "dotenv": "^17.4.2",
     "fs": "^0.0.1-security",
     "os": "^0.1.2",
