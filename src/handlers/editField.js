@@ -1,8 +1,24 @@
 import { moveWordLeft, moveWordRight, moveStart, moveEnd } from "../utils/cursorMovement.js";
 
-export function editField(state, field, ch, key) {
+export default function editField(state, fieldConfig, ch, key) {
+
+    let field = fieldConfig.name ? fieldConfig.name : fieldConfig;
     let text = state[field] || ''
     let cur = state.cursor[field] || 0
+
+    if (fieldConfig.type === 'select') {
+        let current = state[field] ?? 0;
+
+        if (key.name === 'up') {
+            current = (current - 1 + fieldConfig.options.length) % fieldConfig.options.length;
+        }
+        if (key.name === 'down') {
+            current = (current + 1) % fieldConfig.options.length;
+        }
+
+        state[field] = current;
+        return state;
+    }
 
     if (!key) return state
 

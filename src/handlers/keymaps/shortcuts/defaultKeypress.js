@@ -1,14 +1,22 @@
 import { HTTP_METHOD_LIST } from "../../../constants/methods.js";
-import { makeRequest } from "../../../services/request.js";
-import  MakeRequest  from "../../../services/requestService/MakeRequestService.js";
+import HttpClient from "../../../services/requestService/HttpClient.js";
 import { updateDisplay } from "../../../ui/render.js";
-import { editField } from "../../editField.js";
+import editField from "../../editField.js";
 
 export async function defaultKeypress(ch, key, state, screen, elements) {
-    
+
     //exit
     if (key.name === 'escape' || (key.ctrl && key.name === 'c')) {
         process.exit(0);
+    }
+
+    //jump between inputs
+    if (key.name === key.ctrl && key.name === 'tab') {
+        const order = ['url', 'method', 'headers', 'body'];
+
+        state.focus = order[(order.indexOf(state.focus) - 1) % order.length]
+
+        return updateDisplay(screen, elements, state);
     }
     //jump between inputs
     if (key.name === 'tab') {
@@ -24,9 +32,9 @@ export async function defaultKeypress(ch, key, state, screen, elements) {
 
         elements.output.setContent('{yellow-fg}Waiting for response... {/}')
         screen.render()
-        const makeRequest = new MakeRequest();
+        const makeRequest = new HttpClient();
         const result = await makeRequest.makeRequest(state);
-        
+
         state.loading = false;
         if (!result.ok) {
             elements.output.setContent(`{red-fg}Error: ${result.error}{/}`)

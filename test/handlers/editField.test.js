@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert'
-import { editField } from '../../src/handlers/editField.js';
+import editField from '../../src/handlers/editField.js';
 
 describe('editField', () => {
 
