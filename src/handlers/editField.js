@@ -6,8 +6,26 @@ export default function editField(state, fieldConfig, ch, key) {
     let text = state[field] || ''
     let cur = state.cursor[field] || 0
 
+    let current = state[field] ?? 0;
+
     if (fieldConfig.type === 'select') {
-        let current = state[field] ?? 0;
+        if (ch && /^[a-z]$/i.test(ch)) {
+            const matches = fieldConfig.options
+                .map((option, index) => ({ option, index }))
+                .filter(({ option }) =>
+                    option.label
+                        .toLowerCase()
+                        .startsWith(ch.toLowerCase())
+                );
+
+            if (matches.length) {
+                const currentMatch = matches.findIndex(
+                    ({ index }) => index === current
+                );
+                const next = matches[(currentMatch + 1) % matches.length];
+                current = next.index;
+            }
+        }
 
         if (key.name === 'up') {
             current = (current - 1 + fieldConfig.options.length) % fieldConfig.options.length;
@@ -48,6 +66,11 @@ export default function editField(state, fieldConfig, ch, key) {
         text = text.slice(0, cur - 1) + text.slice(cur)
         cur--
     }
+    else if (typeof ch === 'string' && ch.length > 0 && !key.ctrl && !key.meta) {
+        text = text.slice(0, cur) + ch + text.slice(cur);
+        cur += ch.length;
+    }
+
     else if (key.name === 'delete') {
         text = text.slice(0, cur) + text.slice(cur + 1)
     }

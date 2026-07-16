@@ -6,7 +6,6 @@ export default function renderForm(
     title
 ) {
 
-    screen.children.forEach(child => child.destroy());
 
     blessed.box({
         parent: screen,
@@ -25,6 +24,14 @@ export default function renderForm(
         if (field.type === 'select') {
             value = field.options[value]?.label ?? '';
         }
+        if (focused && field.type !== 'select') {
+            let cur = state.cursor[field.name] ?? value.length;
+
+            value =
+                value.slice(0, cur) +
+                '|' +
+                value.slice(cur);
+        }
 
         blessed.box({
             parent: screen,
@@ -35,4 +42,5 @@ export default function renderForm(
         });
     });
     screen.render();
+    screen.program.write('\x1B[?25l');
 }

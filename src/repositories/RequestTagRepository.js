@@ -38,7 +38,7 @@ export default class RequestTagRepository extends BaseRepository {
 
     findByRequest(requestId) {
         return this.db
-            .prepare(`SELECT * FROM ${this.table} WHERE requests_id = ?  `).all(requestId);
+            .prepare(`SELECT * FROM ${this.table} WHERE request_id = ?  `).all(requestId);
     }
 
 

@@ -22,7 +22,10 @@ export default function runForm(config) {
         );
 
         form.screen.on('keypress', (ch, key) => {
-            if (key.name === 'tab') {
+            if (key.shift && key.name === 'tab') {
+                form.state.focus = [(form.state.focus) - 1 % form.fields.length];
+                state.focus = order[(order.indexOf(state.focus) - 1) % order.length]
+            } else if (key.name === 'tab') {
                 form.state.focus = (form.state.focus + 1) % form.fields.length;
             } else {
                 const currentField = form.fields[form.state.focus];
