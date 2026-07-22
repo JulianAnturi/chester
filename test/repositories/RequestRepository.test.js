@@ -119,15 +119,16 @@ describe('RequestRepository', () => {
 
     test('updates Request', async () => {
         const { db, repository, Request } = await createRequests();
+        const now = new Date().toISOString();
 
         const updatedRequest = repository.update(1, {
             name: 'Updated Request',
             description: 'This is the updated test Request',
-            updated_at: new Date().toISOString()
+            updated_at: now
         });
         assert.equal(updatedRequest.name, 'Updated Request');
         assert.equal(updatedRequest.description, 'This is the updated test Request');
-        assert.equal(updatedRequest.updated_at, new Date().toISOString());
+        assert.equal(updatedRequest.updated_at, now);
     });
 
     test('finds by folder', async () => {

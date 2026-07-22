@@ -16,8 +16,7 @@ export default class ParamRepository extends BaseRepository {
         );
     }
 
-    findByRequest(requestId){
-
+    findByRequest(requestId) {
         return this.db
             .prepare('SELECT * FROM params where request_id = ?')
             .all(requestId)

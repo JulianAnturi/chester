@@ -33,8 +33,10 @@ export default class HttpClient {
   }
 
   _validateUrl(url) {
+    const fail = { ok: false, error: 'URL cannot be empty!' };
+    if (url === null) return fail;
     const trimmed = url.trim();
-    if (!trimmed) return { ok: false, error: 'URL cannot be empty!' };
+    if (!trimmed) return fail;
     return { ok: true, url: trimmed };
   }
 

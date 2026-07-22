@@ -13,4 +13,12 @@ export default class BodyRepository extends BaseRepository {
             ]
         );
     }
+
+    findByRequest(requestId){
+
+        return this.db
+            .prepare('SELECT * FROM body where request_id = ?')
+            .all(requestId)
+    }
+
 }

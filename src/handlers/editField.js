@@ -66,7 +66,7 @@ export default function editField(state, fieldConfig, ch, key) {
         text = text.slice(0, cur - 1) + text.slice(cur)
         cur--
     }
-    else if (typeof ch === 'string' && ch.length > 0 && !key.ctrl && !key.meta) {
+    else if (typeof ch === 'string' && ch.length > 0 && !key.ctrl && !key.meta && key.name === 'backspace') {
         text = text.slice(0, cur) + ch + text.slice(cur);
         cur += ch.length;
     }

@@ -3,7 +3,6 @@ import RequestRepository from '../../repositories/RequestRepository.js';
 import HeaderRepository from '../../repositories/HeaderRepository.js';
 import ParamRepository from '../../repositories/ParamRepository.js';
 import BodyRepository from '../../repositories/BodyRepository.js';
-import HttpClient from './HttpClient.js';
 
 export default class RequestService {
   /**
@@ -16,12 +15,12 @@ export default class RequestService {
    */
   constructor(
     repositories = null,
-    httpClient
 
   ) {
     this.repositories = repositories;
-    this.httpClient = HttpClient;
   }
+
+  //DUPLICATE REQUEST
 
   /**
    * Duplicates an existing request and all its associated records.
@@ -113,5 +112,112 @@ export default class RequestService {
         tag_id: tag.tag_id,
       });
     });
+  }
+
+  //CREATE REQUEST
+
+  /**
+   * Creates a new Request and all its associated records.
+   * @param {Object} db - Database instance with transaction support.
+   * @param {Object} request - a request Object to create.
+   * @param {Array} headers - an Array with some headers to create.
+   * @param {Array} params - an Array with some params to create.
+   * @param {Array} body - an Array with some bodies to create.
+   * @returns {Object} The new request object.
+   * @throws {Error} If request or its relations are wrong.
+   */
+  testReturn(message) {
+    if (message instanceof Object) {
+      message = JSON.stringify(message);
+    }
+    return { success: true, message: message };
+  }
+  createRequest(db, state) {
+
+    const transaction = db.transaction((state) => {
+      try {
+
+        const request = {
+          'name': state?.name,
+          'description': state?.description,
+          'url': state?.url,
+          'method': state?.method,
+          'folder_id': state?.folder_id
+        }
+
+        const date = new Date().toISOString();
+        const headers = state.headers ?? [];
+        const params = state.params ?? [];
+        const body = state.body ?? [];
+        const requestRepo = this.repositories?.request ?? new RequestRepository(db);
+        const newRequest = requestRepo.create({ ...request, created_at: date, updated_at: date });
+        const requestId = newRequest.id;
+
+
+        const relations = [
+          {
+            items: headers,
+            repository: this.repositories?.headers ?? new HeaderRepository(db)
+          },
+          {
+            items: params,
+            repository: this.repositories?.params ?? new ParamRepository(db)
+          },
+          {
+            items: body,
+            repository: this.repositories?.body ?? new BodyRepository(db)
+          }
+        ];
+
+        relations.forEach(({ items, repository }) => {
+
+          this.#saveRelatedItems(db, items, requestId, repository);
+        });
+        return { success: true, message: 'Request created successfully' };
+      } catch (error) {
+        throw new Error(error);
+
+        return { success: false, message: error.message };
+      }
+
+    });
+    const result = transaction(state);
+    return result;
+
+
+  }
+
+  /**
+   * Creates relatives tables to Request.
+   * @param {Object} db - Database instance with transaction support.
+   * @param {Array} items - an array with multi object to create in db.
+   * @param {String} requestId - id of Request to add relative tables.
+   * @param {Array} params - an Array with some params to create.
+   * @param {any} repository - Repository to execute create function.
+   */
+  #saveRelatedItems(db, items, requestId, repository) {
+
+    if (this.#arrayIsEmpty(items))
+      return;
+    const now = new Date().toISOString();
+
+    items.forEach(item => {
+      repository.create({
+        ...item,
+        request_id: requestId,
+        created_at: now,
+        updated_at: now
+      });
+    });
+
+
+  }
+  /**
+   * check if an array is empty
+   * @param {Array} array - array to evaluate
+   * @returns {boolean} - true = empty, false = contains elements
+   */
+  #arrayIsEmpty(array) {
+    return array.length === 0 ? true : false;
   }
 }

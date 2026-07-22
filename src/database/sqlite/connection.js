@@ -12,13 +12,13 @@ export default function getDatabase() {
 
     const dataDir = path.join(
         os.homedir(),
-        '.synpost'
+        '.chester'
     );
     fs.mkdirSync(dataDir, {
         recursive: true
     });
 
-    const databasePath = path.join(dataDir, '.synpost');
+    const databasePath = path.join(dataDir, '.chester');
 
     db = new Database(databasePath);
     db.pragma('journal_mode = WAL');

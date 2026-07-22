@@ -78,15 +78,15 @@ describe('BaseRepository', () => {
 
     test('updates workspace', async () => {
         const { db, repository, workspace } = await createRepository();
-
+        const now = new Date().toISOString();
         const updatedWorkspace = repository.update(1, {
             name: 'Updated Workspace',
             description: 'This is the updated test workspace',
-            updated_at: new Date().toISOString()
+            updated_at: now
         });
         assert.equal(updatedWorkspace.name, 'Updated Workspace');
         assert.equal(updatedWorkspace.description, 'This is the updated test workspace');
-        assert.equal(updatedWorkspace.updated_at, new Date().toISOString());
+        assert.equal(updatedWorkspace.updated_at, now);
     });
 
     test('filters columns when creating a workspace', async () => {
