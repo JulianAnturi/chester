@@ -1,17 +1,20 @@
-import getDatabase from './database/sqlite/connection.js';
-
 import RequestHistoryRepository from './repositories/RequestHistoryRepository.js';
-import AuthorizationRepository from './repositories/AuthorizationRepository.js'
+import AuthorizationRepository from './repositories/AuthorizationRepository.js';
 import EnvironmentRepository from './repositories/EnvironmentRepository.js';
 import CollectionRepository from './repositories/CollectionRepository.js';
 import RequestTagRepository from './repositories/RequestTagRepository.js';
+import RequestService from './services/requestService/RequestService.js';
 import WorkspaceRepository from './repositories/WorkspaceRepository.js';
 import VariableRepository from './repositories/VariableRepository.js';
 import RequestRepository from './repositories/RequestRepository.js';
 import FolderRepository from './repositories/FolderRespository.js';
 import HeaderRepository from './repositories/HeaderRepository.js';
+import HttpClient from './services/requestService/HttpClient.js';
 import ParamRepository from './repositories/ParamRepository.js';
 import BodyRepository from './repositories/BodyRepository.js';
+import getDatabase from './database/sqlite/connection.js';
+import ViewManager from './ui/ViewManager.js';
+import blessed from 'blessed';
 
 
 
@@ -33,8 +36,35 @@ export default function createApp() {
         bodies: new BodyRepository(db),
     }
 
+    const services = {
+        request: new RequestService(repositories,),
+        httpClient: new HttpClient()
+    }
+
+    const screen = blessed.screen({
+        smartCSR: true,
+        title: 'Chester'
+    });
+
+    screen.key(['C-c'], () => process.exit(0));
+
+    const viewManager = new ViewManager(screen);
+
+    screen.on('keypress', (ch, key) => {
+        const current = viewManager.current();
+        if (!current) return;
+        current.handleKey(ch, key);
+        viewManager.render()
+    });
+
+
     return {
         db,
-        repositories
+        repositories,
+        services,
+        ui: {
+            screen,
+            viewManager
+        }
     };
 } 

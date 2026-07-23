@@ -30,4 +30,4 @@ if (!commandLoader) {
 const app = createApp();
 const commandModule = await commandLoader();
 
-await commandModule.default(args.slice(1), app);
+await commandModule.default(args, app);

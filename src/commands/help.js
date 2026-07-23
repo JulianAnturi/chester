@@ -27,9 +27,12 @@ export default function showHelp() {
             -v, --version               Show version
 
         EXAMPLES:
-            chester request:list
-            chester request:run 15
-            chester workspace:create
+            chester request:list        list request 
+            chester r:l                 list request
+            chester request:run 15      run a request
+            chester r:r 15              run a request
+            chester workspace:create    create a workspace
+            chester w:c                 create a workspace
 
         Documentation:
             https://github.com/JulianAnturi/chester
