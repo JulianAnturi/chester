@@ -24,12 +24,12 @@ export const commands = {
     'f:c': () => import('./folders/create.js'),
 
     //Requests
-    'request:list': () => import('./request/list.js'),
+    'request:list': () => import('./request/listRequestCommand.js'),
     'request:run': () => import('./request/run.js'),
     'request:create': () => import('./request/createRequestCommand.js'),
     'request:update': () => import('./request/update.js'),
     'request:duplicate': () => import('./request/duplicate.js'),
-    'r:l': () => import('./request/list.js'),
+    'r:l': () => import('./request/listRequestCommand.js'),
     'r:r': () => import('./request/run.js'),
     'r:c': () => import('./request/createRequestCommand.js'),
     'r:u': () => import('./request/update.js'),
