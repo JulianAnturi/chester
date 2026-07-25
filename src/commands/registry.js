@@ -1,11 +1,16 @@
 export const commands = {
 
     //Workspaces
-    'workspace:list': () => import('./workspace/list.js'),
-    'workspace:create': () => import('./workspace/create.js'),
+    'workspace:list': () => import('./workspace/listWorkspaceCommand.js'),
+    'workspace:create': () => import('./workspace/createWorkspaceComand.js'),
+    'workspace:edit': () => import('./workspace/editWorkspaceCommand.js'),
+    'workspace:delete': () => import('./workspace/deleteWorkspaceCommand.js'),
 
-    'w:l': () => import('./workspace/list.js'),
-    'w:c': () => import('./workspace/create.js'),
+    'w:l': () => import('./workspace/listWorkspaceCommand.js'),
+    'w:c': () => import('./workspace/createWorkspaceComand.js'),
+    'w:e': () => import('./workspace/editWorkspaceCommand.js'),
+    'w:d': () => import('./workspace/deleteWorkspaceCommand.js'),
+
     // collections
     'collection:list': () => import('./collection/list.js'),
     'collection:create': () => import('./collection/create.js'),
@@ -34,7 +39,5 @@ export const commands = {
     'r:c': () => import('./request/createRequestCommand.js'),
     'r:u': () => import('./request/update.js'),
     'r:du': () => import('./request/duplicate.js'),
-
-
 }
 

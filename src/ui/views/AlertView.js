@@ -51,8 +51,9 @@ export default class AlertView {
             width: '100%-5',
             height: '80%-2',
             content: this.message,
-            style: { bg: color },
-            wrap: true
+            style: { bg: color, bold: true  },
+            wrap: true,
+            padding: 1
         });
         const footer = blessed.box({
             parent: container,
