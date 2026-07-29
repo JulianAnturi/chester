@@ -1,3 +1,4 @@
+import { commands as commandRegistry } from './commands/registry.js';
 import RequestHistoryRepository from './repositories/RequestHistoryRepository.js';
 import AuthorizationRepository from './repositories/AuthorizationRepository.js';
 import EnvironmentRepository from './repositories/EnvironmentRepository.js';
@@ -15,6 +16,7 @@ import BodyRepository from './repositories/BodyRepository.js';
 import getDatabase from './database/sqlite/connection.js';
 import ViewManager from './ui/ViewManager.js';
 import blessed from 'blessed';
+import runCommand from './commands/commandRunner.js';
 
 
 
@@ -57,14 +59,20 @@ export default function createApp() {
         viewManager.render()
     });
 
+    const app = {
 
-    return {
         db,
         repositories,
         services,
         ui: {
             screen,
             viewManager
+        },
+        commands: {
+            run: (command, args = []) => runCommand(command, args, app)
+
         }
-    };
+    }
+    return app;
+
 } 

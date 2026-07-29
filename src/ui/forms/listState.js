@@ -1,16 +1,9 @@
-export default function ListState(
-    records
-) {
-
-    const state = {
+export default function ListState(records) {
+    return {
         focus: 0,
+        getCurrent() {
+            return records[this.focus];
+        }
     };
 
-    for (const record of records) {
-
-        const value = [record.id]
-        state[record.id] = value;
-
-    }
-    return state;
 }

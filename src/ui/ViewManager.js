@@ -11,6 +11,16 @@ export default class ViewManager {
 
     pop() {
         this.stack.pop();
+
+        for (let i = this.stack.length - 1; i >= 0; i--) {
+            const view = this.stack[i];
+
+            if (typeof view.refresh === 'function') {
+                view.refresh();
+                break;
+            }
+        }
+
         this.render();
     }
 
@@ -18,14 +28,13 @@ export default class ViewManager {
         return this.stack[this.stack.length - 1];
     }
     render() {
-        this.screen.clear;
         this.screen.children.forEach(child => child.destroy());
         const view = this.current();
         if (view) {
             view.render(this.screen);
         }
-        setTimeout(()=> {
-        this.screen.render();
+        setTimeout(() => {
+            this.screen.render();
         }, 10);
     }
 }

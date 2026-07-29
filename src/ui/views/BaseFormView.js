@@ -30,7 +30,9 @@ export default class BaseFormView extends BaseView {
 
         const currentField = this.fields[this.state.focus];
 
-
+        if (key.name === 'escape') {
+            this.app.ui.viewManager.pop();
+        }
         if (
             key.shift &&
             key.name === 'tab'

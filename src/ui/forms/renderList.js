@@ -8,6 +8,12 @@ export default function renderList(
     title,
     columns
 ) {
+    // throw new Error(JSON.stringify(
+    //     // { 'records': records, 'repo': repo }
+    //     {
+    //         'repo': repo
+    //     }
+    // ));
     const rows = [
         columns,
         ...records.map(record =>
@@ -29,28 +35,33 @@ export default function renderList(
         scrollable: true,
         label: `${title} ${records.length}`
     });
-    const table = blessed.table({
+    const table = blessed.listtable({
         parent: box,
-        top: 1,
-        left: 1,
-        width: '100%-3',
+        keys: true,
+        vi: true,
+        interactive: true,
+        // top: 1,
+        // left: 1,
+        // width: '100%-3',
         height: '100%-3',
         rows: rows,
         border: { type: 'line' },
         style: {
             header: { fg: 'blue', bold: true },
-            cell: { fg: 'white' },
-            selected: { bg: 'blue', fg: 'white' },
+            cell: { fg: 'white', selected: { bg: 'blue' } }
         },
         interactive: true,
         keys: true,
         vi: true,
-        selected: state.focus !== undefined ? state.focus + 1 : 1,
+        // selected: state.focus !== undefined ? state.focus + 1 : 1,
         scrollable: true,
     });
+    table.focus();
+    table.select(state.focus + 1);
+    table.scrollTo(state.focus + 1);
 
-    table.on('select', (el, seletedIndex) => {
-        const recordINdex = selectedIndex - 1;
+    table.on('select', (el, selectedIndex) => {
+        const recordIndex = selectedIndex - 1;
         if (recordIndex >= 0 && recordIndex < records.length) {
             state.focus = recordIndex;
             screen.render();

@@ -12,33 +12,47 @@ import createFormState from '../forms/createFormState.js';
 
 export default class BaseListView extends BaseView {
 
-    constructor(app,
+    constructor(
+        app,
         title,
-        records,
-        columns
+        repo,
+        actions
     ) {
         super(app);
+        this.repo = repo;
         this.title = title;
-        this.records = records;
-        this.screen = app.ui.screen
-        this.state = ListState(records);
-        this.columns = this.columns
+        this.actions = actions;
+        this.records = repo.findAll();
+        this.state = ListState(this.records);
+        this.refresh();
     }
 
-    render() {
-        renderList(this.screen, this.records, this.state, this.title, this.columns);
+    render(screen) {
+        renderList(screen, this.records, this.state, this.title, this.repo.columns);
     }
 
     handleKey(ch, key) {
+        const record = this.records[this.state.focus];
+        if (!record) return;
 
-        const currentField = this.records[this.state.focus];
+        if (key.name === 'e') {
+            this.editRecord(record);
+            return
+        }
 
+        if (key.name === 'd') {
+            this.deleteRecord(record);
+            return
+        }
 
+        if (key.name === 'enter') {
+            this.openRecord(record);
+            return;
+        }
         if (
             key.shift &&
-            key.name === 'tab'
+            key.name === 'tab' || key.name === 'up'
         ) {
-
             this.state.focus =
                 (
                     this.state.focus - 1 +
@@ -46,11 +60,10 @@ export default class BaseListView extends BaseView {
                 )
                 %
                 this.records.length;
-
             return;
         }
 
-        if (key.name === 'tab') {
+        if (key.name === 'tab' || key.name === 'down') {
 
             this.state.focus =
                 (
@@ -58,18 +71,37 @@ export default class BaseListView extends BaseView {
                 )
                 %
                 this.records.length;
-
             return;
         }
-
-        if (currentField.type !== 'modal') {
-            editField(
-                this.state,
-                currentField,
-                ch,
-                key
-            );
-        }
-
     }
+
+    openRecord(record) {
+        this.app.commands.run(
+            this.actions.open,
+            [record.id]
+        );
+    }
+
+    editRecord(record) {
+
+        this.app.commands.run(
+            this.actions.edit,
+            [record.id]
+        );
+    }
+
+    deleteRecord(record) {
+
+        this.app.commands.run(
+            this.actions.delete,
+            [record.id]
+        );
+    }
+    refresh() {
+        this.records = this.repo.findAll();
+        if (this.state.focus >= this.records.length) {
+            this.state.focus = Math.max(0, this.records.length - 1);
+        }
+    }
+
 }

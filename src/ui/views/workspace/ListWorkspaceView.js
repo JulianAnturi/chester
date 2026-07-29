@@ -2,9 +2,17 @@ import BaseListView from '../BaseListView.js';
 
 export default class ListWorkspaceView extends BaseListView {
 
-    constructor(app, workspaces, columns) {
-        super(app, 'List Workspaces', workspaces, columns);
-        this.workspaces = workspaces;
+    constructor(app, repo, columns) {
+        super(app,
+            'List Workspaces',
+            repo,
+            {
+                edit: 'workspace:edit',
+                delete: 'workspace:delete',
+                open: 'workspace:edit'
+            }
+        );
+        this.repo = repo;
         this.columns = columns;
         this.app = app;
     }
