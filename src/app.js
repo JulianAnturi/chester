@@ -45,7 +45,8 @@ export default function createApp() {
 
     const screen = blessed.screen({
         smartCSR: true,
-        title: 'Chester'
+        title: 'Chester',
+        mouse: true
     });
 
     screen.key(['C-c'], () => process.exit(0));

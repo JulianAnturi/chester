@@ -28,7 +28,7 @@ export default class BaseListView extends BaseView {
     }
 
     render(screen) {
-        renderList(screen, this.records, this.state, this.title, this.repo.columns);
+        renderList(screen, this.records, this.state, this.title, ['id', ...this.repo.columns]);
     }
 
     handleKey(ch, key) {
