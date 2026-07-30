@@ -9,7 +9,8 @@ export default class ListWorkspaceView extends BaseListView {
             {
                 edit: 'workspace:edit',
                 delete: 'workspace:delete',
-                open: 'workspace:edit'
+                open: 'workspace:edit',
+                create: 'workspace:create'
             }
         );
         this.repo = repo;

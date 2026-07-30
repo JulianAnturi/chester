@@ -40,6 +40,11 @@ export default class BaseListView extends BaseView {
             return
         }
 
+        if (key.name === 'c') {
+            this.createRecord(record);
+            return
+        }
+
         if (key.name === 'd') {
             this.deleteRecord(record);
             return
@@ -90,6 +95,13 @@ export default class BaseListView extends BaseView {
         );
     }
 
+    createRecord(record) {
+
+        this.app.commands.run(
+            this.actions.create,
+            [record.id]
+        );
+    }
     deleteRecord(record) {
 
         this.app.commands.run(

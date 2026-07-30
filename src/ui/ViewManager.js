@@ -10,6 +10,9 @@ export default class ViewManager {
     }
 
     pop() {
+        if(this.stack.length === 1){
+            return;
+        }
         this.stack.pop();
 
         for (let i = this.stack.length - 1; i >= 0; i--) {

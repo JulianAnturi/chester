@@ -8,12 +8,6 @@ export default function renderList(
     title,
     columns
 ) {
-    // throw new Error(JSON.stringify(
-    //     // { 'records': records, 'repo': repo }
-    //     {
-    //         'repo': repo
-    //     }
-    // ));
     const rows = [
         columns,
         ...records.map(record =>
@@ -40,9 +34,6 @@ export default function renderList(
         keys: true,
         vi: true,
         interactive: true,
-        // top: 1,
-        // left: 1,
-        // width: '100%-3',
         height: '100%-3',
         rows: rows,
         border: { type: 'line' },
@@ -53,9 +44,9 @@ export default function renderList(
         interactive: true,
         keys: true,
         vi: true,
-        // selected: state.focus !== undefined ? state.focus + 1 : 1,
         scrollable: true,
     });
+
     table.focus();
     table.select(state.focus + 1);
     table.scrollTo(state.focus + 1);
