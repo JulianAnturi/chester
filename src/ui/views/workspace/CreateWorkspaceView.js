@@ -3,16 +3,11 @@ import KeyValueEditorView from '../KeyValueEditorView.js';
 
 export default class CreateWorkspaceView extends BaseFormView {
 
-    constructor(app, initialValues = null) {
+    constructor(app, initialValues = null, repository) {
 
         const isEditing = initialValues !== null && initialValues !== undefined;
-        const title = isEditing ? 'Edit Workspace' : 'Create Workspace';
-        const folders = app.repositories.folders.findAll()
-            .map(f => ({
-                value: f.id,
-                label: f.name
-            }));
-
+        const name = 'Workspace';
+        const title = isEditing ? `Edit ${name}` : `Create ${name}`;
         const fields = [
             {
                 name: 'name',
@@ -27,7 +22,9 @@ export default class CreateWorkspaceView extends BaseFormView {
         super(app, title, fields, initialValues || {});
         this.isEditing = isEditing;
         this.app = app;
-        this.workspaceId = isEditing ? initialValues.id : null;
+        this.name = name;
+        this.currentRecordId = isEditing ? initialValues.id : null;
+        this.repository = repository;
     }
     handleKey(ch, key) {
 
@@ -35,16 +32,15 @@ export default class CreateWorkspaceView extends BaseFormView {
 
 
         if (key.ctrl && key.name === 's') {
-            this._saveWorkspace();
+            this._saveRecord();
             return;
         }
         if (key)
             super.handleKey(ch, key);
     }
 
-    _saveWorkspace() {
+    _saveRecord() {
         try {
-            const workspaceRepository = this.app.repositories.workspaces;
             const now = new Date().toISOString();
 
             const dataToSave = {
@@ -53,18 +49,17 @@ export default class CreateWorkspaceView extends BaseFormView {
                 'created_at': now,
                 'updated_at': now
             };
-            let result;
 
             if (this.isEditing) {
-                dataToSave.id = this.workspaceId;
+                dataToSave.id = this.currentRecordId;
                 if (this.state.created_at)
                     dataToSave.created_at = this.state.created_at;
 
-                result = workspaceRepository.update(this.workspaceId, dataToSave);
-                this.showAlert('Workspace updated successfully', 'success');
+                this.repository.update(this.currentRecordId, dataToSave);
+                this.showAlert(`${this.name} updated successfully`, 'success');
             } else {
-                result = workspaceRepository.create(dataToSave);
-                this.showAlert('Workspace created successfully', 'success');
+                this.repository.create(dataToSave);
+                this.showAlert(`${this.name} created successfully`, 'success');
             }
         } catch (error) {
             this.showAlert(error.message, 'error');

@@ -49,32 +49,30 @@ export default function renderForm(
 
     fields.forEach((field, index) => {
         const focused = state.focus === index;
+        let displayValue = '';
+
         let value = state[field.name];
+
         if (field.type === 'select') {
-            value = field.options[value]?.label ?? '';
-        }
-
-        if (focused && field.type !== 'select') {
-            let cur = state.cursor[field.name] ?? value.length;
-            if (value.length > 0) {
-
-                value =
-                    value.slice(0, cur) +
-                    '|' +
-                    value.slice(cur);
+            let selectedIndex = state[`${field.name}_index`] ?? 0;
+            displayValue = field.options[selectedIndex]?.label ?? '';
+        } else if (field.type === 'modal') {
+            displayValue = `${(state[field.name] ?? []).length} items`;
+        } else {
+            displayValue = state[field.name] ?? '';
+            if (focused) {
+                const cur = state.cursor[field.name] ?? displayValue.length;
+                displayValue = displayValue.slice(0, cur) + '|' + displayValue.slice(cur);
             }
         }
 
-        if (field.type === 'modal') {
-            value = `${(state[field.name] ?? []).length} items`;
-        }
 
         blessed.box({
             parent: screen,
 
             top: 2 + index * 2,
             left: 2,
-            content: `${focused ? '>' : ' '} ${field.label}: ${value}`
+            content: `${focused ? '>' : ' '} ${field.label}: ${displayValue}`
         });
     });
     screen.render();

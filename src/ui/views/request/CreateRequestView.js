@@ -6,12 +6,17 @@ export default class CreateRequestView extends BaseFormView {
 
     constructor(app) {
 
-        const folders = app.repositories.folders.findAll()
-            .map(f => ({
-                value: f.id,
-                label: f.name
-            }));
-
+        const folders = [
+            {
+                value: null,
+                label: 'Select a folder'
+            },
+            app.repositories.folders.findAll()
+                .map(f => ({
+                    value: f.id,
+                    label: f.name
+                }))
+        ]
         const fields = [
             {
                 name: 'name',
@@ -93,7 +98,7 @@ export default class CreateRequestView extends BaseFormView {
             const folderField = this.fields.find(f => f.name == 'folder_id');
             const folderOptions = folderField.options;
             let folderValue = '';
-            if ( folderOptions.length === 0 || String(this.state.folder_id === 0)) {
+            if (folderOptions.length === 0 || String(this.state.folder_id === 0)) {
                 folderValue = null
             }
             else { folderValue = folderOptions[this.state.folder_id]?.value };
@@ -105,7 +110,7 @@ export default class CreateRequestView extends BaseFormView {
             const requestService = this.app.services.request;
             const result = requestService.createRequest(this.app.db, stateToSave);
             if (result.success) {
-                    this.showAlert(result.message, 'success');
+                this.showAlert(result.message, 'success');
             } else {
                 this.showAlert(`\n ERROR creating request: ${result.message}\n`, 'error');
             }

@@ -6,7 +6,7 @@ export default function editField(state, fieldConfig, ch, key) {
     let text = state[field] || ''
     let cur = state.cursor[field] || 0
 
-    let current = state[field] ?? 0;
+    let current = state[`${field}_index`] ?? 0;
 
     if (fieldConfig.type === 'select') {
         if (ch && /^[a-z]$/i.test(ch)) {
@@ -34,7 +34,8 @@ export default function editField(state, fieldConfig, ch, key) {
             current = (current + 1) % fieldConfig.options.length;
         }
 
-        state[field] = current;
+        state[`${field}_index`] = current;
+        state[field] = fieldConfig.options[current].value;
         return state;
     }
 

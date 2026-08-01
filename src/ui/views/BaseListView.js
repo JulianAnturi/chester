@@ -1,9 +1,6 @@
 import BaseView from './BaseView.js';
-import renderForm from '../forms/renderForm.js';
-import editField from '../../handlers/editField.js';
 import ListState from '../forms/ListState.js';
 import renderList from '../forms/renderList.js';
-import createFormState from '../forms/createFormState.js';
 
 /**
  * this is used to manage all list of the application
@@ -33,6 +30,12 @@ export default class BaseListView extends BaseView {
 
     handleKey(ch, key) {
         const record = this.records[this.state.focus];
+
+        if (key.name === 'c') {
+            this.createRecord();
+            return
+        }
+
         if (!record) return;
 
         if (key.name === 'e') {
@@ -40,10 +43,6 @@ export default class BaseListView extends BaseView {
             return
         }
 
-        if (key.name === 'c') {
-            this.createRecord(record);
-            return
-        }
 
         if (key.name === 'd') {
             this.deleteRecord(record);
@@ -95,11 +94,9 @@ export default class BaseListView extends BaseView {
         );
     }
 
-    createRecord(record) {
-
+    createRecord() {
         this.app.commands.run(
-            this.actions.create,
-            [record.id]
+            this.actions.create
         );
     }
     deleteRecord(record) {

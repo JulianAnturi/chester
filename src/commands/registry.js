@@ -12,19 +12,23 @@ export const commands = {
     'w:d': () => import('./workspace/deleteWorkspaceCommand.js'),
 
     // collections
-    'collection:list': () => import('./collection/list.js'),
-    'collection:create': () => import('./collection/create.js'),
+    'collection:list': () => import('./collection/listCollectionCommand.js'),
+    'collection:create': () => import('./collection/createCollectionComand.js'),
+    'collection:delete': () => import('./collection/deleteCollectionCommand.js'),
+    'collection:edit': () => import('./collection/editCollectionCommand.js'),
 
-    'c:l': () => import('./collection/list.js'),
-    'c:c': () => import('./collection/create.js'),
+    'c:l': () => import('./collection/listCollectionCommand.js'),
+    'c:c': () => import('./collection/createCollectionComand.js'),
+    'c:d': () => import('./collection/deleteCollectionCommand.js'),
+    'c:e': () => import('./collection/editCollectionCommand.js'),
 
     //folders
     
-    'folder:list': () => import('./folders/list.js'),
+    'folder:list': () => import('./folders/listWorkspaceCommand.js'),
     'folder:run': () => import('./folders/run.js'),
     'folder:create': () => import('./folders/create.js'),
 
-    'f:l': () => import('./folders/list.js'),
+    'f:l': () => import('./folders/listWorkspaceCommand.js'),
     'f:r': () => import('./folders/run.js'),
     'f:c': () => import('./folders/create.js'),
 

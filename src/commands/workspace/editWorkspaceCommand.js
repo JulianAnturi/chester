@@ -14,7 +14,7 @@ export default async function (args, app) {
         return;
     }
 
-    const view = new CreateWorkspaceView(app, workspaces);
+    const view = new CreateWorkspaceView(app, workspaces, app.repositories.workspaces);
     app.ui.viewManager.push(view);
 }
 
