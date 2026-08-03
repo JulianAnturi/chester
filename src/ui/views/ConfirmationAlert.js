@@ -10,7 +10,7 @@ export default class ConfirmationAlert {
     }
 
     show() {
-
+        this.app.ui.modalOpen = true;
         return new Promise((resolve) => {
 
             const form = blessed.form({
@@ -45,7 +45,7 @@ export default class ConfirmationAlert {
                 left: 5,
                 top: 4,
                 name: 'accept',
-                content: 'Aceptar',
+                content: 'Accept',
                 style: {
                     bg: 'green',
                     focus: {
@@ -69,7 +69,7 @@ export default class ConfirmationAlert {
                 left: 20,
                 top: 4,
                 name: 'cancel',
-                content: 'Cancelar',
+                content: 'Cancel',
                 style: {
                     bg: 'red',
                     focus: {
@@ -82,6 +82,7 @@ export default class ConfirmationAlert {
             });
 
             const close = (result) => {
+                this.app.ui.modalOpen = false;
                 form.destroy();
                 this.screen.render();
                 resolve(result);

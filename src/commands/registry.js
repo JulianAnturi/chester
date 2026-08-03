@@ -24,13 +24,15 @@ export const commands = {
 
     //folders
     
-    'folder:list': () => import('./folders/listWorkspaceCommand.js'),
-    'folder:run': () => import('./folders/run.js'),
-    'folder:create': () => import('./folders/create.js'),
+    'folder:list': () => import('./folder/listFolderCommand.js'),
+    'folder:create': () => import('./folder/createFolderComand.js'),
+    'folder:delete': () => import('./folder/deleteFolderCommand.js'),
+    'folder:edit': () => import('./folder/editFolderCommand.js'),
 
-    'f:l': () => import('./folders/listWorkspaceCommand.js'),
-    'f:r': () => import('./folders/run.js'),
-    'f:c': () => import('./folders/create.js'),
+    'f:l': () => import('./folder/listFolderCommand.js'),
+    'f:c': () => import('./folder/createFolderComand.js'),
+    'f:d': () => import('./folder/deleteFolderCommand.js'),
+    'f:e': () => import('./folder/editFolderCommand.js'),
 
     //Requests
     'request:list': () => import('./request/listRequestCommand.js'),

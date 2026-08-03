@@ -18,7 +18,7 @@ export default async function deleteRecord(args, app, repository, entityName) {
     }
 
     const workspace = repository.findById(id);
-    if (!workspace) {
+    if (typeof workspace !== 'object') {
         const alert = new AlertView(`${entityName} with id ${id} was not deleted because it does not exists`, 'error', app);
         app.ui.viewManager.push(alert);
         return;

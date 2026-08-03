@@ -54,6 +54,7 @@ export default function createApp() {
     const viewManager = new ViewManager(screen);
 
     screen.on('keypress', (ch, key) => {
+        if (app.ui.modalOpen) return;
         const current = viewManager.current();
         if (!current) return;
         current.handleKey(ch, key);
@@ -66,6 +67,7 @@ export default function createApp() {
         repositories,
         services,
         ui: {
+            modalOpen: false,
             screen,
             viewManager
         },

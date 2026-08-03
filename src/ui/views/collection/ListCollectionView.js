@@ -2,7 +2,7 @@ import BaseListView from '../BaseListView.js';
 
 export default class ListCollectionView extends BaseListView {
 
-    constructor(app, repo, columns) {
+    constructor(app, repo) {
         super(app,
             'List Collections',
             repo,
@@ -14,7 +14,6 @@ export default class ListCollectionView extends BaseListView {
             }
         );
         this.repo = repo;
-        this.columns = columns;
         this.app = app;
     }
     handleKey(ch, key) {
