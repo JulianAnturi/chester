@@ -95,7 +95,6 @@ export default class CreateFolderView extends BaseFormView {
                 created_at: this.state?.created_at != undefined ? this.state.created_at : now,
                 updated_at: now
             }
-            // throw new Error(JSON.stringify(valuesToSave));
             if (this.isEditing) {
                 this.state.id = this.currentRecordId;
                 this.repository.update(this.currentRecordId, valuesToSave);

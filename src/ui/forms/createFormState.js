@@ -22,10 +22,9 @@ export default function createFormState(
                     option => option.value === value
                 );
 
-            state[field.name] =
-                selectedIndex >= 0
-                    ? selectedIndex 
-                    : 0;
+            state[field.name] = value;
+
+            state[`${field.name}_index`] = selectedIndex >= 0 ? selectedIndex : 0;
 
         } else {
 

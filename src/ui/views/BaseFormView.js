@@ -16,10 +16,28 @@ export default class BaseFormView extends BaseView {
         initialValues = {}
     ) {
         super(app);
+
         this.title = title;
         this.fields = fields;
-        this.screen = app.ui.screen
+        this.screen = app.ui.screen;
+
         this.state = createFormState(fields, initialValues);
+
+        for (const field of fields) {
+
+            if (field.type !== 'select') {
+                continue;
+            }
+
+            const value = this.state[field.name];
+
+            const index = field.options.findIndex(
+                option => option.value === value
+            );
+
+            this.state[`${field.name}_index`] =
+                index >= 0 ? index : 0;
+        }
     }
 
     render() {
