@@ -38,12 +38,14 @@ export const commands = {
     'request:list': () => import('./request/listRequestCommand.js'),
     'request:run': () => import('./request/run.js'),
     'request:create': () => import('./request/createRequestCommand.js'),
-    'request:update': () => import('./request/update.js'),
-    'request:duplicate': () => import('./request/duplicate.js'),
+    'request:edit': () => import('./request/editRequestCommand.js'),
+    'request:delete': () => import('./request/deleteRequestCommand.js'),
+    'request:duplicate': () => import('./request/duplicateRequestCommand.js'),
     'r:l': () => import('./request/listRequestCommand.js'),
     'r:r': () => import('./request/run.js'),
     'r:c': () => import('./request/createRequestCommand.js'),
-    'r:u': () => import('./request/update.js'),
-    'r:du': () => import('./request/duplicate.js'),
+    'r:u': () => import('./request/editRequestCommand.js'),
+    'r:du': () => import('./request/duplicateRequestCommand.js'),
+    'r:d': () => import('./request/deleteRequestCommand.js'),
 }
 

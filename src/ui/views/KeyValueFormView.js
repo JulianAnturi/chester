@@ -12,7 +12,7 @@ export default class KeyValueFormView extends BaseFormView {
     }
 
     handleKey(ch, key) {
-        if (key.name === 'enter') {
+        if (key.name === 'enter' || key.ctrl && key.name === 's') {
             const header = {
                 key: this.state.key.trim(),
                 value: this.state.value.trim()
