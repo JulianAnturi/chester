@@ -30,10 +30,11 @@ export default class RequestService {
    * @throws {Error} If the original request is not found.
    */
   duplicateRequest(db, requestId) {
+    //TODO: add copyTable to auth.
     const transaction = db.transaction(() => {
       // Use injected repositories if provided, otherwise create new ones
-      const reqTagRepo = this.repositories?.tag ?? new RequestTagRepository(db);
       const requestRepo = this.repositories?.request ?? new RequestRepository(db);
+      const reqTagRepo = this.repositories?.tag ?? new RequestTagRepository(db);
       const headerRepo = this.repositories?.header ?? new HeaderRepository(db);
       const paramRepo = this.repositories?.param ?? new ParamRepository(db);
       const bodyRepo = this.repositories?.body ?? new BodyRepository(db);
@@ -126,12 +127,6 @@ export default class RequestService {
    * @returns {Object} The new request object.
    * @throws {Error} If request or its relations are wrong.
    */
-  testReturn(message) {
-    if (message instanceof Object) {
-      message = JSON.stringify(message);
-    }
-    return { success: true, message: message };
-  }
   createRequest(db, state) {
 
     const transaction = db.transaction((state) => {
