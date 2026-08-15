@@ -1,4 +1,5 @@
 import BaseListView from '../BaseListView.js';
+import { AUTH_OWNER } from "../../../constants/authOwner.js"
 
 export default class ListFolderView extends BaseListView {
     
@@ -10,7 +11,8 @@ export default class ListFolderView extends BaseListView {
                 edit: 'folder:edit',
                 delete: 'folder:delete',
                 open: 'folder:edit',
-                create: 'folder:create'
+                create: 'folder:create',
+                auth: AUTH_OWNER.FOLDER
             }
         );
         this.repo = repo;

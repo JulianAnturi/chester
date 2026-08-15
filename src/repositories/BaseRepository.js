@@ -16,16 +16,13 @@ export default class BaseRepository {
     //HINT: TESTED
     create(data) {
         data = this.filterColumns(data);
-        this.validateData(data);
         const columns = Object.keys(data);
         const values = Object.values(data);
 
         const placeholders = columns
             .map(() => '?').join(', ');
 
-        const sql = `INSERT INTO ${this.table} 
-        (${columns.join(', ')})
-        VALUES (${placeholders})`;
+        const sql = `INSERT INTO ${this.table} (${columns.join(', ')}) VALUES (${placeholders})`;
 
         const { lastInsertRowid } = this.db.prepare(sql).run(...values);
         return this.findById(lastInsertRowid);

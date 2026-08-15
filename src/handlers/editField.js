@@ -41,6 +41,13 @@ export default function editField(state, fieldConfig, ch, key) {
 
     if (!key) return state
 
+    if (
+        key.name === 'enter' ||
+        key.name === 'return'
+    ) {
+        return state;
+    }
+
     else if (key.ctrl && key.name === 'left') {
         cur = moveWordLeft(text, cur);
     }

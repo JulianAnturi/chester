@@ -1,13 +1,15 @@
 import blessed from 'blessed';
-import clearScreen from '../clearScreen.js';
 
 export default function renderList(
-    screen,
+    parent,
     records,
     state,
     title,
     columns
 ) {
+    if (!parent) {
+        throw new Error('renderList: parent is undefined');
+    }
     const rows = [
         columns,
         ...records.map(record =>
@@ -17,9 +19,9 @@ export default function renderList(
         )
     ];
 
-    clearScreen(screen);
+
     const box = blessed.box({
-        parent: screen,
+        parent,
         top: 0,
         left: 0,
 
@@ -35,15 +37,12 @@ export default function renderList(
         vi: true,
         interactive: true,
         height: '100%-3',
-        rows: rows,
+        rows,
         border: { type: 'line' },
         style: {
             header: { fg: 'blue', bold: true },
             cell: { fg: 'white', selected: { bg: 'blue' } }
         },
-        interactive: true,
-        keys: true,
-        vi: true,
         scrollable: true,
     });
 
@@ -55,9 +54,6 @@ export default function renderList(
         const recordIndex = selectedIndex - 1;
         if (recordIndex >= 0 && recordIndex < records.length) {
             state.focus = recordIndex;
-            screen.render();
         }
     });
-    screen.render();
-    screen.program.write('\x1B[?25l');
 }

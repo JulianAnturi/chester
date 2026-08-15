@@ -7,11 +7,17 @@ export default class AuthorizationRepository extends BaseRepository {
             [
                 'owner_type',
                 'owner_id',
-                'auth_type',
+                'type',
                 'config',
-                'created_at',
-                'updated_at'
+                'updated_at',
+                'created_at'
             ]
         );
+    }
+
+    findByOwner(ownerType, ownerId) {
+        const query = `SELECT * FROM ${this.table} WHERE owner_type = ? AND owner_id = ?`;
+        const row = this.db.prepare(query).get(ownerType, ownerId);
+        return row || null;
     }
 }

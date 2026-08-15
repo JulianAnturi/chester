@@ -1,6 +1,8 @@
 import BaseView from './BaseView.js';
+import blessed from 'blessed';
 import ListState from '../forms/ListState.js';
 import renderList from '../forms/renderList.js';
+import AuthorizationView from './authorization/AuthorizationView.js';
 
 /**
  * this is used to manage all list of the application
@@ -24,8 +26,8 @@ export default class BaseListView extends BaseView {
         this.refresh();
     }
 
-    render(screen) {
-        renderList(screen, this.records, this.state, this.title, ['id', ...this.repo.columns]);
+    render(parent) {
+        renderList(parent, this.records, this.state, this.title, ['id', ...this.repo.columns]);
     }
 
     handleKey(ch, key) {
@@ -33,20 +35,25 @@ export default class BaseListView extends BaseView {
 
         if (key.name === 'c') {
             this.createRecord();
-            return
+            return;
         }
 
         if (!record) return;
 
+        if (key.name === 'a') {
+            this.openAuthorization(this.actions.auth, record);
+            return;
+        }
+
         if (key.name === 'e') {
             this.editRecord(record);
-            return
+            return;
         }
 
 
         if (key.name === 'd') {
             this.deleteRecord(record);
-            return
+            return;
         }
 
         if (key.name === 'enter') {
@@ -111,6 +118,10 @@ export default class BaseListView extends BaseView {
         if (this.state.focus >= this.records.length) {
             this.state.focus = Math.max(0, this.records.length - 1);
         }
+    }
+    openAuthorization(ownerType, record) {
+        const authorization = new AuthorizationView(this.app, ownerType, record.id);
+        this.app.ui.viewManager.push(authorization);
     }
 
 }

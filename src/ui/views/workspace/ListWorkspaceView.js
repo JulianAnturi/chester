@@ -1,4 +1,5 @@
 import BaseListView from '../BaseListView.js';
+import { AUTH_OWNER } from "../../../constants/authOwner.js"
 
 export default class ListWorkspaceView extends BaseListView {
 
@@ -10,7 +11,8 @@ export default class ListWorkspaceView extends BaseListView {
                 edit: 'workspace:edit',
                 delete: 'workspace:delete',
                 open: 'workspace:edit',
-                create: 'workspace:create'
+                create: 'workspace:create',
+                auth: AUTH_OWNER.WORKSPACE
             }
         );
         this.repo = repo;

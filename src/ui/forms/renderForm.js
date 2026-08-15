@@ -1,8 +1,6 @@
 import blessed from 'blessed';
-import clearScreen from '../clearScreen.js';
 
 /**
- * Renders a form on a Blessed screen, displaying each field with its label and current value.
  * The form is enclosed in a box with a border and the given title.
  * Existing screen children are destroyed before rendering.
  *
@@ -11,7 +9,6 @@ import clearScreen from '../clearScreen.js';
  * - For `modal` fields, the value is shown as a count of items: `${state[field.name].length} items`.
  * - For other editable fields, if focused, a cursor position is inserted as `|` based on `state.cursor[field.name]`.
  *
- * After rendering, the screen is refreshed and the terminal cursor is hidden.
  *
  * @param {Object} screen - The Blessed screen instance (from `blessed.screen()`).
  * @param {Array<Object>} fields - An array of field definitions. Each field must have:
@@ -28,53 +25,52 @@ import clearScreen from '../clearScreen.js';
  * @param {string} title - The title text to display in the border label of the form box.
  * @returns {void}
  */
+
 export default function renderForm(
-    screen,
+    parent,
     fields,
     state,
     title
 ) {
 
-    clearScreen(screen);
-    blessed.box({
-        parent: screen,
+
+    const form = blessed.box({
+        parent,
         top: 0,
         left: 0,
-
         width: '100%',
         height: '100%',
         border: 'line',
-        label: `${title}`
+        label: ` ${title} `
     });
 
     fields.forEach((field, index) => {
+
         const focused = state.focus === index;
-        let displayValue = '';
 
-        let value = state[field.name];
+        let displayValue = state[field.name] ?? '';
 
-        if (field.type === 'select') {
-            let selectedIndex = state[`${field.name}_index`] ?? 0;
-            displayValue = field.options[selectedIndex]?.label ?? '';
-        } else if (field.type === 'modal') {
-            displayValue = `${(state[field.name] ?? []).length} items`;
-        } else {
-            displayValue = state[field.name] ?? '';
-            if (focused) {
-                const cur = state.cursor[field.name] ?? displayValue.length;
-                displayValue = displayValue.slice(0, cur) + '|' + displayValue.slice(cur);
-            }
+        if (focused) {
+
+            const cur =
+                state.cursor[field.name] ??
+                displayValue.length;
+
+            displayValue =
+                displayValue.slice(0, cur) +
+                '|' +
+                displayValue.slice(cur);
         }
 
-
         blessed.box({
-            parent: screen,
-
+            parent: form,
             top: 2 + index * 2,
             left: 2,
-            content: `${focused ? '>' : ' '} ${field.label}: ${displayValue}`
+            width: '90%',
+            height: 1,
+            content:
+                `${focused ? '>' : ' '}` +
+                ` ${field.label}: ${displayValue}`
         });
     });
-    screen.render();
-    screen.program.write('\x1B[?25l');
 }

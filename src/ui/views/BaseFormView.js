@@ -1,3 +1,4 @@
+import blessed from 'blessed';
 import BaseView from './BaseView.js';
 import renderForm from '../forms/renderForm.js';
 import editField from '../../handlers/editField.js';
@@ -10,7 +11,8 @@ import createFormState from '../forms/createFormState.js';
 
 export default class BaseFormView extends BaseView {
 
-    constructor(app,
+    constructor(
+        app,
         title,
         fields,
         initialValues = {}
@@ -21,7 +23,13 @@ export default class BaseFormView extends BaseView {
         this.fields = fields;
         this.screen = app.ui.screen;
 
-        this.state = createFormState(fields, initialValues);
+        this.container = null;
+        this.formContainer = null;
+
+        this.state = createFormState(
+            fields,
+            initialValues
+        );
 
         for (const field of fields) {
 
@@ -40,17 +48,31 @@ export default class BaseFormView extends BaseView {
         }
     }
 
-    render() {
-        renderForm(this.screen, this.fields, this.state, this.title);
+    render(parent) {
+        renderForm(
+            parent,
+            this.fields,
+            this.state,
+            this.title
+        );
+
+        this.screen.render();
     }
 
     handleKey(ch, key) {
 
-        const currentField = this.fields[this.state.focus];
+        if (!key) {
+            return;
+        }
 
         if (key.name === 'escape') {
             this.app.ui.viewManager.pop();
+            return;
         }
+
+        const currentField =
+            this.fields[this.state.focus];
+
         if (
             key.shift &&
             key.name === 'tab'
@@ -58,12 +80,13 @@ export default class BaseFormView extends BaseView {
 
             this.state.focus =
                 (
-                    this.state.focus - 1 +
+                    this.state.focus -
+                    1 +
                     this.fields.length
-                )
-                %
+                ) %
                 this.fields.length;
 
+            this.render(this.container);
             return;
         }
 
@@ -72,21 +95,23 @@ export default class BaseFormView extends BaseView {
             this.state.focus =
                 (
                     this.state.focus + 1
-                )
-                %
+                ) %
                 this.fields.length;
 
+            this.render(this.container);
             return;
         }
 
         if (currentField.type !== 'modal') {
+
             editField(
                 this.state,
                 currentField,
                 ch,
                 key
             );
-        }
 
+            this.render(this.container);
+        }
     }
 }

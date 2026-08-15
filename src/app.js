@@ -25,6 +25,7 @@ export default function createApp() {
 
     const repositories = {
         requestsHistory: new RequestHistoryRepository(db),
+        authorizations: new AuthorizationRepository(db),
         environments: new EnvironmentRepository(db),
         requestsTags: new RequestTagRepository(db),
         collections: new CollectionRepository(db),
@@ -48,6 +49,7 @@ export default function createApp() {
         title: 'Chester',
         mouse: true
     });
+    screen.program.write('\x1B[?25l');
 
     screen.key(['C-c'], () => process.exit(0));
 
