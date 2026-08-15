@@ -1,15 +1,13 @@
 import BasicAuthView from "./authorizationType/BasicAuthView.js";
 import blessed from 'blessed';
 import BaseView from '../BaseView.js';
+import authorizationTypes from '../../../constants/authorizationTypes.js'
+import AuthorizationActions from "./authorizationActions.js";
+import AuthorizationRenderer from "./authorizationRenderer.js";
 
 export default class AuthorizationView extends BaseView {
 
-    constructor(
-        app,
-        ownerType,
-        ownerId,
-        authorization = null
-    ) {
+    constructor(app, ownerType, ownerId, authorization = null) {
         super(app);
 
         this.container = null;
@@ -19,37 +17,13 @@ export default class AuthorizationView extends BaseView {
         this.authorizationId = authorization?.id ?? null;
         this.selectedType = authorization?.type ?? null;
         this.config = this.parseConfig(authorization?.config);
-        this.options = [
-            {
-                value: null,
-                label: 'Inherit'
-            },
-            {
-                value: 'none',
-                label: 'No Auth'
-            },
-            {
-                value: 'basic',
-                label: 'Basic Auth'
-            },
-            {
-                value: 'bearer',
-                label: 'Bearer Token'
-            },
-            {
-                value: 'api_key',
-                label: 'API Key'
-            }
-        ];
-        this.loadAuthorization();
-        const currentType = authorization?.type ?? null;
-        const currentIndex = this.options.findIndex(
-            option => option.value === currentType
-        );
+        this.options = authorizationTypes;
 
-        this.state = {
-            focus: currentIndex >= 0 ? currentIndex : 0
-        };
+        this.actions = new AuthorizationActions(this);
+        this.renderer = new AuthorizationRenderer(this);
+
+        this.state = { focus: 0 };
+        this.loadAuthorization();
     }
 
     render(parent) {
@@ -69,9 +43,9 @@ export default class AuthorizationView extends BaseView {
         });
 
         if (this.selectedType === null) {
-            this.renderAuthorizationOptions(this.container);
+            this.renderer.renderAuthorizationOptions(this.container);
         } else {
-            this.renderAuthorizationSummary(this.container);
+            this.renderer.renderAuthorizationSummary(this.container);
         }
 
     }
@@ -124,11 +98,10 @@ export default class AuthorizationView extends BaseView {
                 this.openEditor();
                 return;
             }
-            this.selectAuthorizationType(option);
+            this.actions.selectAuthorizationType(option.value);
             return;
         }
     }
-
     openEditor() {
 
         switch (this.selectedType) {
@@ -161,230 +134,26 @@ export default class AuthorizationView extends BaseView {
             return;
         }
 
-        this.selectAuthorizationType(option);
-    }
-    selectAuthorizationType(option) {
-
-        switch (option.value) {
-
-            case 'basic':
-                this.openBasicAuth();
-                break;
-
-            case 'bearer':
-                // this.openBearerAuth();
-                break;
-
-            case 'api_key':
-                // this.openApiKeyAuth();
-                break;
-
-            case 'none':
-                this.saveAuthorization('none', {});
-                break;
-
-            case null:
-                this.saveAuthorization(null, {});
-                break;
-
-            default:
-                throw new Error(
-                    `Unsupported authorization type: ${option.value}`
-                );
-        }
+        this.actions.selectAuthorizationType(option.value);
     }
 
     openBasicAuth() {
 
-        const config = typeof this.authorization.config === 'string' ? JSON.parse(this.authorization.config) : {};
-        const initialValues =
-            this.authorization?.type === 'basic'
-                ? config
-                : {};
-
+        const initialValues = this.selectedType === 'basic' ?this.config : {};
         const view = new BasicAuthView(
             this.app,
             initialValues,
             (config) => {
-                this.saveAuthorization('basic', config);
+                this.actions.saveAuthorization('basic', config);
             },
             (type) => {
-                this.changeAuthorizationType(type);
+                this.actions.changeAuthorizationType(type);
             }
         );
 
         this.app.ui.viewManager.push(view);
     }
 
-    saveAuthorization(type, config) {
-        this.selectedType = type;
-        this.config = config;
-
-        const repository = this.app.repositories.authorizations;
-        const now = new Date().toISOString();
-
-        const values = {
-            owner_type: this.ownerType,
-            owner_id: this.ownerId,
-            type,
-            config: JSON.stringify(config),
-            updated_at: now
-        };
-
-        try {
-            const authorization = repository.findByOwner(
-                this.ownerType,
-                this.ownerId
-            );
-
-            let result;
-
-            if (authorization) {
-                this.authorizationId = authorization.id;
-
-                result = repository.update(
-                    authorization.id,
-                    values
-                );
-            } else {
-                result = repository.create({
-                    ...values,
-                    created_at: now
-                });
-
-                if (result?.lastInsertRowid) {
-                    this.authorizationId = Number(
-                        result.lastInsertRowid
-                    );
-                }
-            }
-
-            this.authorization = {
-                ...(this.authorization ?? {}),
-                ...values,
-                id: this.authorizationId,
-                config
-            };
-
-            this.statusMessage = 'Authorization saved successfully';
-        } catch (error) {
-            this.statusMessage = 'Error: ' + error.message;
-            this.refresh();
-        }
-    }
-
-    renderAuthorizationOptions(parent) {
-        this.options.forEach((option, index) => {
-            const focused = this.state.focus === index;
-            blessed.box({
-                parent: parent,
-                top: 2 + index,
-                left: 2,
-                width: '70%',
-                height: 1,
-                content: `${focused ? '>' : ' '} ${option.label}`
-            });
-        });
-
-        blessed.box({
-            parent: parent,
-            bottom: 1,
-            left: 2,
-            width: '90%',
-            height: 1,
-            content: '↑/↓ Navigate | Enter Select | Esc Cancel'
-        });
-    }
-
-    renderAuthorizationSummary(parent) {
-        const option = this.options.find(opt => opt.value === this.selectedType);
-        const typeLabel = option?.label ?? this.selectedType;
-        // console.log('CONFIG:', this.config);
-        // console.log('TYPE:', typeof this.config);
-        // console.log('KEYS:', Object.keys(this.config));
-        // console.log('USERNAME:', this.config?.username);
-        // console.log('JSON:', JSON.stringify(this.config));
-
-        blessed.box({
-            parent: parent,
-            top: 2,
-            left: 2,
-            width: '90%',
-            height: 1,
-            content: `Type: ${typeLabel}`
-        });
-
-        if (this.selectedType === 'basic') {
-            blessed.box({
-                parent: parent,
-                top: 4,
-                left: 2,
-                width: '90%',
-                height: 1,
-                content: `Username: ${this.config.username}`
-            });
-            blessed.box({
-                parent: parent,
-                top: 5,
-                left: 2,
-                width: '90%',
-                height: 1,
-                content: `Password: ${'*'.repeat(this.config.password?.length ?? 0)}`
-            });
-        }
-
-        if (this.selectedType === 'none') {
-            blessed.box({
-                parent: parent,
-                top: 4,
-                left: 2,
-                width: '90%',
-                height: 1,
-                content: 'No authentication'
-            });
-        }
-
-        if (this.statusMessage) {
-            blessed.box({
-                parent: parent,
-                top: 7,
-                left: 2,
-                width: '90%',
-                height: 1,
-                content: this.statusMessage
-            });
-        }
-
-        blessed.box({
-            parent: parent,
-            bottom: 1,
-            left: 2,
-            width: '90%',
-            height: 1,
-            content: 'Enter: Edit | Esc: Back'
-        });
-    }
-    loadAuthorization() {
-        const repository = this.app.repositories.authorizations;
-
-        const authorization = repository.findByOwner(
-            this.ownerType,
-            this.ownerId
-        );
-
-        if (!authorization) {
-            this.authorization = null;
-            this.authorizationId = null;
-            this.selectedType = null;
-            this.config = {};
-            return;
-        }
-
-        this.authorization = authorization;
-        this.authorizationId = authorization.id;
-        this.selectedType = authorization.type;
-        this.config = this.parseConfig(authorization?.config);
-    }
     refresh() {
         this.loadAuthorization();
     }
@@ -404,36 +173,36 @@ export default class AuthorizationView extends BaseView {
             return {};
         }
     }
-    changeAuthorizationType(type) {
 
-        switch (type) {
+    loadAuthorization() {
 
-            case 'basic':
-                return;
+        const authorization =
+            this.actions.loadAuthorization();
 
-            case 'bearer':
-                this.openBearerAuth();
-                return;
+        if (!authorization) {
+            this.authorization = null;
+            this.authorizationId = null;
+            this.selectedType = null;
+            this.config = {};
+            this.state.focus = 0;
 
-            case 'api_key':
-                this.openApiKeyAuth();
-                return;
-
-            case 'none':
-                this.saveAuthorization('none', {});
-                this.app.ui.viewManager.pop();
-                return;
-
-            case null:
-                this.saveAuthorization(null, {});
-                this.app.ui.viewManager.pop();
-                return;
-
-            default:
-                throw new Error(
-                    `Unsupported authorization type: ${type}`
-                );
+            return;
         }
+
+        this.authorization = authorization;
+        this.authorizationId = authorization.id;
+        this.selectedType = authorization.type;
+
+        this.config = this.parseConfig(
+            authorization.config
+        );
+
+        const index = this.options.findIndex(
+            option => option.value === this.selectedType
+        );
+
+        this.state.focus =
+            index >= 0 ? index : 0;
     }
 
 }

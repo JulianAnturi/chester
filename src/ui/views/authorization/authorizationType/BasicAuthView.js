@@ -1,3 +1,4 @@
+import authorizationTypes from '../../../../constants/authorizationTypes.js';
 import BaseFormView from '../../BaseFormView.js';
 import blessed from 'blessed';
 
@@ -27,28 +28,7 @@ export default class BasicAuthView extends BaseFormView {
         this.onSave = onSave;
         this.onChangeType = onChangeType;
 
-        this.typeOptions = [
-            {
-                value: null,
-                label: 'Inherit'
-            },
-            {
-                value: 'none',
-                label: 'No Auth'
-            },
-            {
-                value: 'basic',
-                label: 'Basic Auth'
-            },
-            {
-                value: 'bearer',
-                label: 'Bearer Token'
-            },
-            {
-                value: 'api_key',
-                label: 'API Key'
-            }
-        ];
+        this.typeOptions = authorizationTypes;
 
         this.typeFocus = this.typeOptions.findIndex(
             option => option.value === 'basic'
@@ -74,13 +54,9 @@ export default class BasicAuthView extends BaseFormView {
             label: ' Authorization Type '
         });
 
-        // this.typeFocus = this.typeOptions.findIndex(
-        //     option => option.value === 'basic'
-        // );
 
         this.renderTypeSelector();
 
-        // this.screen.render();
     }
 
     renderTypeSelector() {
@@ -162,7 +138,6 @@ export default class BasicAuthView extends BaseFormView {
 
         this.typeSelector = null;
 
-        // this.screen.render();
     }
 
     render(parent) {
@@ -188,7 +163,6 @@ export default class BasicAuthView extends BaseFormView {
                 this.typeOptions.length;
 
             this.renderTypeSelector();
-            // this.screen.render();
 
             return;
         }
@@ -203,7 +177,6 @@ export default class BasicAuthView extends BaseFormView {
                 this.typeOptions.length;
 
             this.renderTypeSelector();
-            // this.screen.render();
 
             return;
         }

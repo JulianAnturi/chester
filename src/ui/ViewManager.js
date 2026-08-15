@@ -1,4 +1,5 @@
 import blessed from 'blessed';
+
 export default class ViewManager {
     constructor(screen) {
         this.screen = screen;
