@@ -2,21 +2,16 @@ import blessed from 'blessed';
 
 export default class AuthorizationRenderer {
 
-    constructor(view) {
-        this.view = view;
-    }
-
-    renderAuthorizationOptions(parent) {
-
-        const {
-            options,
-            state
-        } = this.view;
+    renderAuthorizationOptions(
+        parent,
+        options,
+        focus = 0
+    ) {
 
         options.forEach((option, index) => {
 
             const focused =
-                state.focus === index;
+                focus === index;
 
             blessed.box({
                 parent,
@@ -40,14 +35,14 @@ export default class AuthorizationRenderer {
         });
     }
 
-    renderAuthorizationSummary(parent) {
 
-        const {
-            options,
-            selectedType,
-            config,
-            statusMessage
-        } = this.view;
+    renderAuthorizationSummary(
+        parent,
+        options,
+        selectedType,
+        config = {},
+        statusMessage = null
+    ) {
 
         const option = options.find(
             opt => opt.value === selectedType
@@ -62,7 +57,8 @@ export default class AuthorizationRenderer {
             left: 2,
             width: '90%',
             height: 1,
-            content: `Type: ${typeLabel}`
+            content:
+                `Type: ${typeLabel}`
         });
 
         if (selectedType === 'basic') {
@@ -74,7 +70,7 @@ export default class AuthorizationRenderer {
                 width: '90%',
                 height: 1,
                 content:
-                    `Username: ${config.username}`
+                    `Username: ${config.username ?? ''}`
             });
 
             blessed.box({
@@ -98,7 +94,8 @@ export default class AuthorizationRenderer {
                 left: 2,
                 width: '90%',
                 height: 1,
-                content: 'No authentication'
+                content:
+                    'No authentication'
             });
         }
 
@@ -110,7 +107,8 @@ export default class AuthorizationRenderer {
                 left: 2,
                 width: '90%',
                 height: 1,
-                content: statusMessage
+                content:
+                    statusMessage
             });
         }
 

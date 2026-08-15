@@ -16,6 +16,7 @@ export default class BaseRepository {
     //HINT: TESTED
     create(data) {
         data = this.filterColumns(data);
+        this.validateData(data);
         const columns = Object.keys(data);
         const values = Object.values(data);
 

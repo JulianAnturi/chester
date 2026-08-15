@@ -25,14 +25,13 @@ import blessed from 'blessed';
  * @param {string} title - The title text to display in the border label of the form box.
  * @returns {void}
  */
-
+//BUG: when pressing L in uppercase it throws an error
 export default function renderForm(
     parent,
     fields,
     state,
     title
 ) {
-
 
     const form = blessed.box({
         parent,
@@ -50,16 +49,53 @@ export default function renderForm(
 
         let displayValue = state[field.name] ?? '';
 
-        if (focused) {
+        //SELECT FIELD
 
-            const cur =
-                state.cursor[field.name] ??
-                displayValue.length;
+        if (field.type === 'select') {
+
+            const option = field.options.find(
+                option => option.value === displayValue
+            );
 
             displayValue =
-                displayValue.slice(0, cur) +
-                '|' +
-                displayValue.slice(cur);
+                option?.label ??
+                'Select an option';
+        }
+
+        //MODAL FIELD
+
+        else if (field.type === 'modal') {
+
+            if (Array.isArray(displayValue)) {
+                displayValue =
+                    `${displayValue.length} items`;
+            } else if (
+                displayValue !== null &&
+                typeof displayValue === 'object'
+            ) {
+                displayValue = 'Configured';
+            } else {
+                displayValue =
+                    displayValue ?? '';
+            }
+        }
+
+        // INPUT FIELDS
+
+        else {
+            displayValue = String(displayValue);
+
+            if (focused) {
+
+                const cur =
+                    state.cursor[field.name] ??
+                    displayValue.length;
+
+                displayValue =
+                    displayValue.slice(0, cur) +
+                    '|' +
+                    displayValue.slice(cur);
+            }
         }
 
         blessed.box({

@@ -1,9 +1,10 @@
 import BasicAuthView from "./authorizationType/BasicAuthView.js";
 import blessed from 'blessed';
 import BaseView from '../BaseView.js';
-import authorizationTypes from '../../../constants/authorizationTypes.js'
-import AuthorizationActions from "./authorizationActions.js";
+import authorizationTypes from '../../../constants/authorizationTypes.js';
+//FIX: change 'authorizationRenderer.js to AuthorizationRenderer.js'
 import AuthorizationRenderer from "./authorizationRenderer.js";
+import AuthorizationActions from "./AuthorizationActions.js";
 
 export default class AuthorizationView extends BaseView {
 
@@ -20,8 +21,9 @@ export default class AuthorizationView extends BaseView {
         this.options = authorizationTypes;
 
         this.actions = new AuthorizationActions(this);
-        this.renderer = new AuthorizationRenderer(this);
+        this.renderer = new AuthorizationRenderer();
 
+        this.statusMessage = '';
         this.state = { focus: 0 };
         this.loadAuthorization();
     }
@@ -43,9 +45,9 @@ export default class AuthorizationView extends BaseView {
         });
 
         if (this.selectedType === null) {
-            this.renderer.renderAuthorizationOptions(this.container);
+            this.renderer.renderAuthorizationOptions(this.container, this.options, this.state.focus);
         } else {
-            this.renderer.renderAuthorizationSummary(this.container);
+            this.renderer.renderAuthorizationSummary(this.container, this.options, this.selectedType,this.config, this.statusMessage);
         }
 
     }
@@ -139,7 +141,7 @@ export default class AuthorizationView extends BaseView {
 
     openBasicAuth() {
 
-        const initialValues = this.selectedType === 'basic' ?this.config : {};
+        const initialValues = this.selectedType === 'basic' ? this.config : {};
         const view = new BasicAuthView(
             this.app,
             initialValues,

@@ -102,16 +102,46 @@ export default class BaseFormView extends BaseView {
             return;
         }
 
-        if (currentField.type !== 'modal') {
-
-            editField(
-                this.state,
-                currentField,
-                ch,
-                key
-            );
-
-            this.render(this.container);
+        if (currentField.type === 'modal') {
+            this.openModalField(currentField);
+            return;
         }
+
+        editField(
+            this.state,
+            currentField,
+            ch,
+            key
+        );
+
+        this.render(this.container);
+    }
+
+    openModalField(field) {
+
+        const Editor = field.editor;
+
+        if (!Editor) {
+            return;
+        }
+
+        this.app.ui.viewManager.push(
+            new Editor(
+                this.app,
+                field.value,
+                this.state[field.name],
+                (selected) => {
+
+                    this.state[field.name] =
+                        selected.value;
+
+                    if (typeof field.onSelect === 'function') {
+                        field.onSelect(selected);
+                    }
+
+                    this.app.ui.viewManager.pop();
+                }
+            )
+        );
     }
 }
