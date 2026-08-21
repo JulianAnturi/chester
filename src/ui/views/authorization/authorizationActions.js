@@ -1,5 +1,8 @@
 import BasicAuthView from "./authorizationType/BasicAuthView.js";
 import BearerAuthView from "./authorizationType/BearerAuthView.js";
+import JwtBearerAuthView from "./authorizationType/JwtBearerAuthView.js";
+
+//TODO: validate if is possible refactor all switches and ifs
 
 export default class AuthorizationActions {
 
@@ -7,44 +10,23 @@ export default class AuthorizationActions {
         this.view = view;
         this.repository =
             this.view.app.repositories.authorizations;
+        this.editors = {
+            basic: BasicAuthView,
+            bearer: BearerAuthView,
+            jwt_bearer: JwtBearerAuthView,
+            // api_key: ApiKeyAuthView
+        }
     }
 
     selectAuthorizationType(type) {
-        switch (type) {
-
-            case 'basic':
-                this.openAuthView('basic', BasicAuthView);
-                return;
-
-            case 'bearer':
-                this.openAuthView('bearer', BearerAuthView);
-                return;
-
-            case 'api_key':
-                this.view.openApiKeyAuth();
-                return;
-
-            case 'none':
-                this.saveAuthorization('none', {});
-                return;
-
-            case null:
-                this.saveAuthorization(null, {});
-                return;
-
-            default:
-                throw new Error(
-                    `Unsupported authorization type: ${type}`
-                );
+        if (type === 'none' || type === null) {
+            this.saveAuthorization(type, {});
+            return;
         }
+        this.openAuthorizationEditor(type);
     }
 
     changeAuthorizationType(type) {
-        if (type === 'basic') {
-            this.openAuthView('basic', BasicAuthView);
-            return;
-        }
-
         if (type === 'none' || type === null) {
             this.saveAuthorization(type, {});
             this.view.app.ui.viewManager.pop();
@@ -58,29 +40,43 @@ export default class AuthorizationActions {
                 `Unsupported authorization type: ${type}`
             );
         }
-        this.view.app.ui.viewManager.pop();
 
         this.view.app.ui.viewManager.pop();
-        this.openAuthView(type, Editor);
+        this.view.app.ui.viewManager.pop();
+
+        this.openAuthView(type);
+    }
+
+    openEditor(){
+        const type = this.view.selectedType;
+        if(type === 'none' || type === null)
+            return; 
+        this.openAuthorizationEditor(type);
+    }
+
+    openAuthorizationEditor(type){
+        const Editor = this.getAuthorizationEditor(type);
+        if(!Editor){
+            throw new Error(`Unsupported authorization type: ${type}`)
+        }
+        const initialValues = this.view.selectedType === type ? this.view.config : {};
+        const view = new Editor(
+            this.view.app,
+            initialValues,
+            (config)=>{
+                this.saveAuthorization(type, config);
+            },
+            (newType) => {
+                this.changeAuthorizationType(newType);
+            }
+        );
+        this.view.app.ui.viewManager.push(view);
     }
 
     getAuthorizationEditor(type) {
-
-        switch (type) {
-
-            case 'basic':
-                return BasicAuthView;
-
-            case 'bearer':
-                return BearerAuthView;
-
-            // case 'api_key':
-            //     return ApiKeyAuthView;
-
-            default:
-                return null;
-        }
+        return this.editors[type] ?? null;
     }
+
     saveAuthorization(type, config) {
 
         const now = new Date().toISOString();
@@ -123,27 +119,6 @@ export default class AuthorizationActions {
         return this.repository.findByOwner(this.view.ownerType, this.view.ownerId);
     }
 
-    openEditor() {
-
-        switch (this.view.selectedType) {
-
-            case 'basic':
-                this.openAuthView('basic', BasicAuthView);
-                return;
-
-            case 'bearer':
-                this.openAuthView('bearer', BearerAuthView);
-                return;
-
-            case 'api_key':
-                this.openApiKeyAuth();
-                return;
-
-            case 'none':
-            case null:
-                return;
-        }
-    }
 
     openAuthView(typeAuth, Editor) {
         const initialValues = this.view.selectedType === typeAuth ? this.view.config : {};
