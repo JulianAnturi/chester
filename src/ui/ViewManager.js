@@ -1,4 +1,5 @@
 import blessed from 'blessed';
+import logger from '../utils/logger.js';
 
 export default class ViewManager {
     constructor(screen) {
@@ -7,16 +8,56 @@ export default class ViewManager {
         this.container = null;
     }
 
+    getStackNames() {
+        return this.stack.map(view => view.constructor.name);
+    }
+    replace(view) {
+
+        if (this.stack.length === 0) {
+            this.push(view);
+            return;
+        }
+
+        this.stack.pop();
+        this.stack.push(view);
+        this.render();
+    }
+
     push(view) {
+        logger(
+            import.meta.filename,
+            {
+                method: 'push',
+                view: view.constructor.name,
+                before: this.getStackNames()
+            }
+        );
         this.stack.push(view);
         this.render();
     }
 
     pop() {
+        logger(
+            import.meta.filename,
+            {
+                method: 'viewManager.pop',
+                before: this.getStackNames(),
+                caller: new Error().stack
+            }
+        );
+
         if (this.stack.length === 1) {
             return;
         }
         this.stack.pop();
+
+        logger(
+            import.meta.filename,
+            {
+                method: 'pop',
+                after: this.getStackNames()
+            }
+        );
         const view = this.current();
 
         if (view && typeof view.refresh === 'function')
@@ -39,7 +80,14 @@ export default class ViewManager {
             this.screen.render();
             return;
         }
-
+        logger(
+            import.meta.filename,
+            {
+                method: 'render',
+                currentView: view?.constructor.name,
+                stack: this.getStackNames()
+            }
+        );
         this.container = blessed.box({
             parent: this.screen,
             top: 0,
