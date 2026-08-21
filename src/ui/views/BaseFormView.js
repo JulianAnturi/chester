@@ -131,15 +131,12 @@ export default class BaseFormView extends BaseView {
                 field.value,
                 this.state[field.name],
                 (selected) => {
-
                     this.state[field.name] =
                         selected.value;
 
                     if (typeof field.onSelect === 'function') {
                         field.onSelect(selected);
                     }
-
-                    this.app.ui.viewManager.pop();
                 }
             )
         );

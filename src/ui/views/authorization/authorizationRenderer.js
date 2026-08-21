@@ -44,6 +44,7 @@ export default class AuthorizationRenderer {
         statusMessage = null
     ) {
 
+        // throw new Error(JSON.stringify(config));
         const option = options.find(
             opt => opt.value === selectedType
         );
@@ -63,6 +64,7 @@ export default class AuthorizationRenderer {
 
         if (selectedType === 'basic') {
 
+            // TODO: refactor blessed.box to avoid repeat code in a foreach
             blessed.box({
                 parent,
                 top: 4,
@@ -85,6 +87,21 @@ export default class AuthorizationRenderer {
                     )}`
             });
         }
+
+        if (selectedType === 'bearer') {
+
+            blessed.box({
+                parent,
+                top: 4,
+                left: 2,
+                width: '90%',
+                height: 1,
+                content:
+                    `Bearer Token: ${config.token ?? ''}`
+            });
+
+        }
+
 
         if (selectedType === 'none') {
 

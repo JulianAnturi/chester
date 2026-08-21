@@ -24,7 +24,12 @@ export default class AuthorizationTypeEditorView extends BaseView {
 
     render(parent) {
 
-        const container = blessed.box({
+        if (this.container) {
+            this.container.destroy();
+            this.container = null;
+        }
+
+        this.container = blessed.box({
             parent,
             top: 'center',
             left: 'center',
@@ -34,12 +39,11 @@ export default class AuthorizationTypeEditorView extends BaseView {
             label: ' Authorization Type '
         });
 
-        this.container = container;
 
         this.options.forEach((option, index) => {
 
             blessed.box({
-                parent: container,
+                parent: this.container,
                 top: 1 + index,
                 left: 2,
                 width: '90%',
@@ -50,7 +54,7 @@ export default class AuthorizationTypeEditorView extends BaseView {
         });
 
         blessed.box({
-            parent: container,
+            parent: this.container,
             bottom: 0,
             left: 2,
             width: '90%',
@@ -103,8 +107,6 @@ export default class AuthorizationTypeEditorView extends BaseView {
             const option = this.options[this.selected];
 
             this.onSelect?.(option);
-
-            this.app.ui.viewManager.pop();
             return;
         }
     }

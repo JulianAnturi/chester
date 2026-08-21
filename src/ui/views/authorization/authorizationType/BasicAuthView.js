@@ -46,6 +46,22 @@ export default class BasicAuthView extends BaseFormView {
         this.onChangeType = onChangeType;
     }
 
+    handleKey(ch, key) {
+
+        if (!key) {
+            return;
+        }
+
+        if (
+            key.name === 'enter' ||
+            (key.ctrl && key.name === 's')
+        ) {
+            this._save();
+            return;
+        }
+
+        super.handleKey(ch, key);
+    }
     _save() {
 
         const config = {
@@ -58,5 +74,9 @@ export default class BasicAuthView extends BaseFormView {
         }
 
         this.app.ui.viewManager.pop();
+    }
+
+    render(parent) {
+        super.render(parent);
     }
 }

@@ -1,4 +1,3 @@
-import BasicAuthView from "./authorizationType/BasicAuthView.js";
 import blessed from 'blessed';
 import BaseView from '../BaseView.js';
 import authorizationTypes from '../../../constants/authorizationTypes.js';
@@ -47,13 +46,12 @@ export default class AuthorizationView extends BaseView {
         if (this.selectedType === null) {
             this.renderer.renderAuthorizationOptions(this.container, this.options, this.state.focus);
         } else {
-            this.renderer.renderAuthorizationSummary(this.container, this.options, this.selectedType,this.config, this.statusMessage);
+            this.renderer.renderAuthorizationSummary(this.container, this.options, this.selectedType, this.config, this.statusMessage);
         }
 
     }
 
     handleKey(ch, key) {
-
         if (!key) {
             return;
         }
@@ -93,36 +91,14 @@ export default class AuthorizationView extends BaseView {
         }
 
         if (key.name === 'enter') {
-
             const option = this.options[this.state.focus];
 
             if (this.selectedType !== null) {
-                this.openEditor();
+                this.actions.openEditor();
                 return;
             }
             this.actions.selectAuthorizationType(option.value);
             return;
-        }
-    }
-    openEditor() {
-
-        switch (this.selectedType) {
-
-            case 'basic':
-                this.openBasicAuth();
-                return;
-
-            case 'bearer':
-                this.openBearerAuth();
-                return;
-
-            case 'api_key':
-                this.openApiKeyAuth();
-                return;
-
-            case 'none':
-            case null:
-                return;
         }
     }
 
@@ -139,22 +115,6 @@ export default class AuthorizationView extends BaseView {
         this.actions.selectAuthorizationType(option.value);
     }
 
-    openBasicAuth() {
-
-        const initialValues = this.selectedType === 'basic' ? this.config : {};
-        const view = new BasicAuthView(
-            this.app,
-            initialValues,
-            (config) => {
-                this.actions.saveAuthorization('basic', config);
-            },
-            (type) => {
-                this.actions.changeAuthorizationType(type);
-            }
-        );
-
-        this.app.ui.viewManager.push(view);
-    }
 
     refresh() {
         this.loadAuthorization();
@@ -175,7 +135,7 @@ export default class AuthorizationView extends BaseView {
             return {};
         }
     }
-
+    //TODO: refactor this one method in actions
     loadAuthorization() {
 
         const authorization =
