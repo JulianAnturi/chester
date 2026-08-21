@@ -2,3 +2,10 @@
 node_modules
 test.js
 src/modes/*
+src/core/models/*
+src/handlers/*
+# src/services/*
+src/network/*
+TODO
+*.todo
+debug.log

@@ -16,6 +16,7 @@ import BodyRepository from './repositories/BodyRepository.js';
 import getDatabase from './database/sqlite/connection.js';
 import ViewManager from './ui/ViewManager.js';
 import blessed from 'blessed';
+import logger from './utils/logger.js'
 import runCommand from './commands/commandRunner.js';
 
 
@@ -64,7 +65,7 @@ export default function createApp() {
     });
 
     const app = {
-
+        logger,
         db,
         repositories,
         services,
