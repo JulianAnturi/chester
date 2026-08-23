@@ -2,8 +2,6 @@ import BasicAuthView from "./authorizationType/BasicAuthView.js";
 import BearerAuthView from "./authorizationType/BearerAuthView.js";
 import JwtBearerAuthView from "./authorizationType/JwtBearerAuthView.js";
 
-//TODO: validate if is possible refactor all switches and ifs
-
 export default class AuthorizationActions {
 
     constructor(view) {
@@ -44,26 +42,26 @@ export default class AuthorizationActions {
         this.view.app.ui.viewManager.pop();
         this.view.app.ui.viewManager.pop();
 
-        this.openAuthView(type);
+        this.openAuthView(type, Editor);
     }
 
-    openEditor(){
+    openEditor() {
         const type = this.view.selectedType;
-        if(type === 'none' || type === null)
-            return; 
+        if (type === 'none' || type === null)
+            return;
         this.openAuthorizationEditor(type);
     }
 
-    openAuthorizationEditor(type){
+    openAuthorizationEditor(type) {
         const Editor = this.getAuthorizationEditor(type);
-        if(!Editor){
+        if (!Editor) {
             throw new Error(`Unsupported authorization type: ${type}`)
         }
         const initialValues = this.view.selectedType === type ? this.view.config : {};
         const view = new Editor(
             this.view.app,
             initialValues,
-            (config)=>{
+            (config) => {
                 this.saveAuthorization(type, config);
             },
             (newType) => {

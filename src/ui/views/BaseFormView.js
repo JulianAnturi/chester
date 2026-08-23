@@ -1,4 +1,3 @@
-import blessed from 'blessed';
 import BaseView from './BaseView.js';
 import renderForm from '../forms/renderForm.js';
 import editField from '../../handlers/editField.js';
@@ -22,23 +21,15 @@ export default class BaseFormView extends BaseView {
         this.title = title;
         this.fields = fields;
         this.screen = app.ui.screen;
-
         this.container = null;
         this.formContainer = null;
-
-        this.state = createFormState(
-            fields,
-            initialValues
-        );
+        this.state = createFormState(fields, initialValues);
 
         for (const field of fields) {
 
-            if (field.type !== 'select') {
-                continue;
-            }
+            if (field.type !== 'select') continue;
 
             const value = this.state[field.name];
-
             const index = field.options.findIndex(
                 option => option.value === value
             );
@@ -46,59 +37,58 @@ export default class BaseFormView extends BaseView {
             this.state[`${field.name}_index`] =
                 index >= 0 ? index : 0;
         }
+        this.normalizeFocus();
     }
 
-    render(parent) {
-        renderForm(
-            parent,
-            this.fields,
-            this.state,
-            this.title
-        );
+    isFieldVisible(field) {
+        if (typeof field.visibleWhen !== 'function') return true;
 
+        return field.visibleWhen(this.state);
+    }
+
+    getVisibleFields() {
+        return this.fields.filter(
+            field => this.isFieldVisible(field)
+        );
+    }
+    normalizeFocus() {
+        const visibleFields = this.getVisibleFields();
+        if (visibleFields.length === 0) {
+            this.state.focus = 0;
+            return;
+        }
+
+        const currentField = this.fields[this.state.focus];
+        if (currentField && this.isFieldVisible(currentField)) return;
+        const firstVisibleField = visibleFields[0];
+        this.state.focus = this.fields.indexOf(firstVisibleField);
+
+    }
+    render(parent) {
+        this.normalizeFocus();
+        renderForm(parent, this.fields, this.state, this.title);
         this.screen.render();
     }
 
     handleKey(ch, key) {
 
-        if (!key) {
-            return;
-        }
-
+        if (!key) return;
         if (key.name === 'escape') {
             this.app.ui.viewManager.pop();
             return;
         }
 
-        const currentField =
-            this.fields[this.state.focus];
+        const visibleFields = this.getVisibleFields();
+        if (visibleFields.length === 0) return;
 
-        if (
-            key.shift &&
-            key.name === 'tab'
-        ) {
-
-            this.state.focus =
-                (
-                    this.state.focus -
-                    1 +
-                    this.fields.length
-                ) %
-                this.fields.length;
-
-            this.render(this.container);
+        const currentField = this.fields[this.state.focus];
+        if (key.shift && key.name === 'tab') {
+            this.moveFocus(visibleFields, -1);
             return;
         }
 
         if (key.name === 'tab') {
-
-            this.state.focus =
-                (
-                    this.state.focus + 1
-                ) %
-                this.fields.length;
-
-            this.render(this.container);
+            this.moveFocus(visibleFields, + 1);
             return;
         }
 
@@ -107,12 +97,36 @@ export default class BaseFormView extends BaseView {
             return;
         }
 
-        editField(
-            this.state,
-            currentField,
-            ch,
-            key
-        );
+        editField(this.state, currentField, ch, key);
+    }
+
+    moveFocus(visibleFields, direction) {
+
+        const currentIndex =
+            visibleFields.indexOf(
+                this.fields[this.state.focus]
+            );
+
+        if (currentIndex === -1) {
+            this.state.focus =
+                this.fields.indexOf(
+                    visibleFields[0]
+                );
+        } else {
+
+            const nextIndex =
+                (
+                    currentIndex +
+                    direction +
+                    visibleFields.length
+                ) %
+                visibleFields.length;
+
+            this.state.focus =
+                this.fields.indexOf(
+                    visibleFields[nextIndex]
+                );
+        }
 
         this.render(this.container);
     }
@@ -121,7 +135,23 @@ export default class BaseFormView extends BaseView {
 
         const Editor = field.editor;
 
-        if (!Editor) {
+        if (!Editor) return;
+
+        if (field.editorType === 'json') {
+
+            this.app.ui.viewManager.push(
+                new Editor(
+                    this.app,
+                    this.state[field.name],
+                    (value) => {
+                        this.state[field.name] =
+                            value;
+
+                        if (typeof field.onSelect === 'function')
+                            field.onSelect(value);
+                    }
+                )
+            );
             return;
         }
 
@@ -131,9 +161,9 @@ export default class BaseFormView extends BaseView {
                 field.value,
                 this.state[field.name],
                 (selected) => {
+
                     this.state[field.name] =
                         selected.value;
-
                     if (typeof field.onSelect === 'function') {
                         field.onSelect(selected);
                     }

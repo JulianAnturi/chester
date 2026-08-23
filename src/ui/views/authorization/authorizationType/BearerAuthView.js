@@ -30,7 +30,8 @@ export default class BearerAuthView extends BaseFormView {
             app,
             'Bearer Token',
             fields,
-            {...initialValues,
+            {
+                ...initialValues,
                 authorizationType: initialValues.authorizationType ?? 'Bearer Token'
             }
         );
@@ -44,9 +45,7 @@ export default class BearerAuthView extends BaseFormView {
             return;
         }
 
-        if (
-            key.name === 'enter' ||
-            (key.ctrl && key.name === 's')
+        if ( key.ctrl && key.name === 's'
         ) {
             this._save();
             return;

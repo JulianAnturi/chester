@@ -33,6 +33,14 @@ export default function renderForm(
     title
 ) {
 
+    const visibleFields = fields.filter(field => {
+        if(typeof field.visibleWhen !== 'function')
+            return true;
+
+        return field.visibleWhen(state);
+    });
+
+
     const form = blessed.box({
         parent,
         top: 0,
@@ -43,9 +51,10 @@ export default function renderForm(
         label: ` ${title} `
     });
 
-    fields.forEach((field, index) => {
+    visibleFields.forEach((field, index) => {
 
-        const focused = state.focus === index;
+        const fieldIndex = fields.indexOf(field);
+        const focused = state.focus === fieldIndex;
 
         let displayValue = state[field.name] ?? '';
 

@@ -44,7 +44,6 @@ export default class AuthorizationRenderer {
         statusMessage = null
     ) {
 
-        // throw new Error(JSON.stringify(config));
         const option = options.find(
             opt => opt.value === selectedType
         );

@@ -1,4 +1,5 @@
 import AlertView from "./AlertView.js";
+import blessed from 'blessed';
 
 /**
  * Contract for all views, 
@@ -11,7 +12,13 @@ export default class BaseView {
 
     render(screen) { }
     handleKey(ch, key) { }
+    handlesOwnRendering() {
+        return false;
+    }
 
+    handlesOwnInput() {
+        return false;
+    }
     /**
      * This open a modal with an alert. If type is not valid null or undefined then alert will show info type by default. 
      * @param {any } message - Message to show 
@@ -21,5 +28,23 @@ export default class BaseView {
         this.app.ui.viewManager.push(
             new AlertView(message, type, this.app)
         );
+    }
+
+    destroy() { }
+    beforeleave() { }
+    createStatusBar(container, content) {
+
+        return blessed.box({
+            parent: container,
+
+            bottom: 1,
+            left: 2,
+
+            width: '100%-4',
+            height: 1,
+
+            content: content || 'Tab: Next Option | Shift+Tab: Previous Option | Enter: Edit | Esc: Cancel '
+        });
+
     }
 }

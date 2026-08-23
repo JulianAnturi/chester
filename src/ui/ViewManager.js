@@ -1,5 +1,4 @@
 import blessed from 'blessed';
-import logger from '../utils/logger.js';
 
 export default class ViewManager {
     constructor(screen) {
@@ -24,40 +23,22 @@ export default class ViewManager {
     }
 
     push(view) {
-        logger(
-            import.meta.filename,
-            {
-                method: 'push',
-                view: view.constructor.name,
-                before: this.getStackNames()
-            }
-        );
         this.stack.push(view);
         this.render();
     }
 
     pop() {
-        logger(
-            import.meta.filename,
-            {
-                method: 'viewManager.pop',
-                before: this.getStackNames(),
-                caller: new Error().stack
-            }
-        );
-
         if (this.stack.length === 1) {
             return;
         }
+
+        const leavingView = this.current();
+        if (leavingView && typeof leavingView.beforeLeave === 'function')
+            leavingView.beforeLeave();
+
+
         this.stack.pop();
 
-        logger(
-            import.meta.filename,
-            {
-                method: 'pop',
-                after: this.getStackNames()
-            }
-        );
         const view = this.current();
 
         if (view && typeof view.refresh === 'function')
@@ -70,32 +51,25 @@ export default class ViewManager {
     current() {
         return this.stack[this.stack.length - 1];
     }
-    render() {
-        if (this.container) {
-            this.container.destroy();
-            this.container = null;
-        }
+    render(forceDestroy = true) {
         const view = this.current();
         if (!view) {
             this.screen.render();
             return;
         }
-        logger(
-            import.meta.filename,
-            {
-                method: 'render',
-                currentView: view?.constructor.name,
-                stack: this.getStackNames()
-            }
-        );
-        this.container = blessed.box({
-            parent: this.screen,
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%'
-        });
-
+        if (forceDestroy && this.container) {
+            this.container.destroy();
+            this.container = null;
+        }
+        if (!this.container) {
+            this.container = blessed.box({
+                parent: this.screen,
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%'
+            });
+        }
         view.render(this.container);
         this.screen.render();
     }

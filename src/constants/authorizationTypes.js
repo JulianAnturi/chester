@@ -16,6 +16,10 @@ const authorizationTypes = [
         label: 'Bearer Token'
     },
     {
+        value: 'jwt_bearer',
+        label: 'JWT Bearer'
+    },
+    {
         value: 'api_key',
         label: 'API Key'
     }

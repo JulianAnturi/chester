@@ -48,7 +48,9 @@ export default function createApp() {
     const screen = blessed.screen({
         smartCSR: true,
         title: 'Chester',
-        mouse: true
+        mouse: true,
+        vi: false
+
     });
     screen.program.write('\x1B[?25l');
 
@@ -57,11 +59,20 @@ export default function createApp() {
     const viewManager = new ViewManager(screen);
 
     screen.on('keypress', (ch, key) => {
+
+
         if (app.ui.modalOpen) return;
-        const current = viewManager.current();
-        if (!current) return;
-        current.handleKey(ch, key);
-        viewManager.render()
+
+        const view = viewManager.current();
+
+        if (!view) return;
+        if (!view.handlesOwnInput()) {
+            view.handleKey(ch, key);
+        }
+
+        if (viewManager.current() === view && !view.handlesOwnRendering()) {
+            viewManager.render();
+        }
     });
 
     const app = {
