@@ -1,4 +1,5 @@
 import BaseListView from '../BaseListView.js';
+import { AUTH_OWNER } from "../../../constants/authOwner.js"
 
 export default class ListRequestView extends BaseListView {
 
@@ -12,7 +13,8 @@ export default class ListRequestView extends BaseListView {
                 delete: 'request:delete',
                 open: 'request:edit',
                 create: 'request:create',
-                duplicate: 'request:duplicate'
+                duplicate: 'request:duplicate',
+                auth: AUTH_OWNER.REQUEST
             });
         this.repo = repo;
         this.app = app;
