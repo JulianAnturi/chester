@@ -23,11 +23,12 @@ export default class BaseListView extends BaseView {
         this.actions = actions;
         this.records = repo.findAll();
         this.state = ListState(this.records);
+        this.table = {};
         this.refresh();
     }
 
     render(parent) {
-        renderList(parent, this.records, this.state, this.title, ['id', ...this.repo.columns]);
+        this.table = renderList(parent, this.records, this.state, this.title, ['id', ...this.repo.columns]);
     }
 
     handleKey(ch, key) {
@@ -123,5 +124,14 @@ export default class BaseListView extends BaseView {
         const authorization = new AuthorizationView(this.app, ownerType, record.id);
         this.app.ui.viewManager.push(authorization);
     }
+    handlesOwnRendering() {
+        return true;
+    }
 
+    beforeLeave() {
+        if (!this.table) return;
+
+        this.table.detach();
+        this.table = null;
+    }
 }

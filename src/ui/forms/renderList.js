@@ -34,7 +34,7 @@ export default function renderList(
     const table = blessed.listtable({
         parent: box,
         keys: true,
-        vi: true,
+        vi: false,
         interactive: true,
         height: '100%-3',
         rows,
@@ -56,4 +56,5 @@ export default function renderList(
             state.focus = recordIndex;
         }
     });
+    return table;
 }
