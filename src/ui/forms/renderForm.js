@@ -25,7 +25,7 @@ import blessed from 'blessed';
  * @param {string} title - The title text to display in the border label of the form box.
  * @returns {void}
  */
-//BUG: when pressing L in uppercase it throws an error
+
 export default function renderForm(
     parent,
     fields,
@@ -34,7 +34,7 @@ export default function renderForm(
 ) {
 
     const visibleFields = fields.filter(field => {
-        if(typeof field.visibleWhen !== 'function')
+        if (typeof field.visibleWhen !== 'function')
             return true;
 
         return field.visibleWhen(state);
@@ -55,8 +55,16 @@ export default function renderForm(
 
         const fieldIndex = fields.indexOf(field);
         const focused = state.focus === fieldIndex;
-
         let displayValue = state[field.name] ?? '';
+        blessed.box({
+            parent: form,
+            top: 2 + index * 3,
+            left: 2,
+            width: '90%',
+            height: 1,
+            content: `${focused ? '>' : ' '}` + `${field.label}: ${displayValue}`
+        });
+
 
         //SELECT FIELD
 
@@ -107,15 +115,26 @@ export default function renderForm(
             }
         }
 
-        blessed.box({
+        const fieldBox = blessed.box({
             parent: form,
-            top: 2 + index * 2,
+            top: 2 + index * 3,
             left: 2,
             width: '90%',
-            height: 1,
-            content:
-                `${focused ? '>' : ' '}` +
-                ` ${field.label}: ${displayValue}`
+            height: 3,
+            border: {
+                type: 'line'
+            },
+            label: `${field.label}`,
+            content: focused ? `> ${displayValue}` : ` ${displayValue}`
         });
-    });
-}
+
+        if (focused) {
+            field.style = {
+                border: {
+                    fg: 'green'
+                }
+            }
+        }
+
+        });
+    }
