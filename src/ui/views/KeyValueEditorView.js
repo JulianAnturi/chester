@@ -2,6 +2,9 @@ import blessed from 'blessed';
 import BaseView from "./BaseView.js";
 import KeyValueFormView from './KeyValueFormView.js';
 
+/**
+ *  this is the view in charge of show lists of key-values items, such as params, body headers, etc.
+ */
 export default class KeyValueEditorView extends BaseView {
     constructor(app, title, parentState, fieldName) {
         super(app);
@@ -38,14 +41,14 @@ export default class KeyValueEditorView extends BaseView {
 
         blessed.box({
             parent: container,
-            top: 1,                
+            top: 1,
             left: 2,
             content: 'A Add | E Edit | D Delete | Esc Back',
         });
 
         const list = blessed.list({
             parent: container,
-            top: 3,                
+            top: 3,
             left: 2,
             width: '100%-4',
             height: '100%-6',
@@ -55,7 +58,6 @@ export default class KeyValueEditorView extends BaseView {
                 item: { fg: 'white' }
             },
             keys: true,
-            vi: true,
             scrollable: true,
             mouse: true
         });
@@ -130,6 +132,6 @@ export default class KeyValueEditorView extends BaseView {
             );
             return;
         }
-        return;
+        
     }
 }

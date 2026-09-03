@@ -1,5 +1,5 @@
 import BaseFormView from './BaseFormView.js'
-
+//HACK: key values should not contain spaces.
 export default class KeyValueFormView extends BaseFormView {
     constructor(app, onSave, initialValues = {}, title = 'Create Header') {
         const fields = [

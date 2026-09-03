@@ -66,8 +66,23 @@ export default class BaseFormView extends BaseView {
     }
     render(parent) {
         this.normalizeFocus();
-        renderForm(parent, this.fields, this.state, this.title);
+        const grid = this.renderGrid(parent);
+        renderForm(grid.form, this.fields, this.state, this.title, this.getLayout().areas.form);
         this.screen.render();
+    }
+    getLayout() {
+        return {
+            columns: 12,
+            rows: 1,
+            areas: {
+
+                form: {
+                    row: 0,
+                    col: 0,
+                    colSpan: 12
+                }
+            }
+        };
     }
 
     handleKey(ch, key) {

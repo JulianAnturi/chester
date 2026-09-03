@@ -1,5 +1,6 @@
 import AlertView from "./AlertView.js";
 import blessed from 'blessed';
+import renderGrid from '../forms/Layout/renderGrid.js';
 
 /**
  * Contract for all views, 
@@ -14,6 +15,13 @@ export default class BaseView {
     handleKey(ch, key) { }
     handlesOwnRendering() {
         return false;
+    }
+
+    getLayout(){
+        return null;
+    }
+    renderGrid(parent, layout = null){
+        return renderGrid(parent, layout ?? this.getLayout());
     }
 
     handlesOwnInput() {

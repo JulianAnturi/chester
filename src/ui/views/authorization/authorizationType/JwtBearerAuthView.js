@@ -15,7 +15,12 @@ export default class JwtBearerAuthView extends BaseFormView {
         const fields = [
             {
                 name: 'token',
-                label: 'Token'
+                label: 'Token',
+                ui: {
+                    row: 0,
+                    column: 0,
+                    width: 12
+                }
             },
             {
                 name: 'addTokenTo',
@@ -30,7 +35,12 @@ export default class JwtBearerAuthView extends BaseFormView {
                         value: 'request',
                         label: 'Request'
                     },
-                ]
+                ],
+                ui: {
+                    row: 1,
+                    column: 0,
+                    width: 6
+                }
             },
             {
                 name: 'queryParanName',
@@ -61,6 +71,11 @@ export default class JwtBearerAuthView extends BaseFormView {
                 editorType: 'select',
                 onSelect: (option) => {
                     onChangeType?.(option.value);
+                },
+                ui: {
+                    row: 1,
+                    column: 6,
+                    width: 6
                 }
             }
         ];

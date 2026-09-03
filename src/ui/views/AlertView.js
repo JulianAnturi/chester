@@ -1,4 +1,3 @@
-import editField from '../../handlers/editField.js';
 import blessed from 'blessed';
 
 /**
@@ -29,7 +28,7 @@ export default class AlertView {
             'info': '#9ce6f3',
         };
         if (this.message instanceof Object) {
-            this.message = JSON.stringify(this.message);
+            this.message = JSON.stringify(this.message, null, 2);
         }
         this.type === undefined ? this.type = 'info' : this.type = this.type;
         const color = this.type in typeAlert ? typeAlert[this.type] : typeAlert.info
@@ -51,7 +50,7 @@ export default class AlertView {
             width: '100%-5',
             height: '80%-2',
             content: this.message,
-            style: { bg: color, bold: true  },
+            style: { bg: color, bold: true },
             wrap: true,
             padding: 1
         });
@@ -73,5 +72,12 @@ export default class AlertView {
             this.app.ui.viewManager.pop();
         }
 
+    }
+
+    handlesOwnInput() {
+        return false;
+    }
+    handlesOwnRendering() {
+        return false;
     }
 }

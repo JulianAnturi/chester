@@ -1,4 +1,5 @@
 import blessed from 'blessed';
+import renderGrid from './Layout/renderGrid.js';
 
 /**
  * The form is enclosed in a box with a border and the given title.
@@ -30,111 +31,196 @@ export default function renderForm(
     parent,
     fields,
     state,
-    title
+    title,
+    layout = {}
 ) {
 
     const visibleFields = fields.filter(field => {
+
         if (typeof field.visibleWhen !== 'function')
             return true;
 
         return field.visibleWhen(state);
     });
 
-
     const form = blessed.box({
         parent,
+
         top: 0,
         left: 0,
+
         width: '100%',
         height: '100%',
+
         border: 'line',
         label: ` ${title} `
     });
 
-    visibleFields.forEach((field, index) => {
+    const children = visibleFields.map(
+        (field, index) => {
 
-        const fieldIndex = fields.indexOf(field);
-        const focused = state.focus === fieldIndex;
-        let displayValue = state[field.name] ?? '';
-        blessed.box({
-            parent: form,
-            top: 2 + index * 3,
-            left: 2,
-            width: '90%',
-            height: 1,
-            content: `${focused ? '>' : ' '}` + `${field.label}: ${displayValue}`
-        });
+            const fieldIndex =
+                fields.indexOf(field);
 
+            const focused =
+                state.focus === fieldIndex;
 
-        //SELECT FIELD
+            return {
 
-        if (field.type === 'select') {
+                /*
+                 * If the field has an explicit layout,
+                 * use it.
+                 *
+                 * Otherwise keep the old vertical
+                 * form behavior.
+                 */
+                row:
+                    field.layout?.row ??
+                    index,
 
-            const option = field.options.find(
-                option => option.value === displayValue
-            );
+                col:
+                    field.layout?.col ??
+                    0,
 
-            displayValue =
-                option?.label ??
-                'Select an option';
-        }
+                colSpan:
+                    field.layout?.colSpan ??
+                    12,
 
-        //MODAL FIELD
+                rowSpan:
+                    field.layout?.rowSpan ??
+                    1,
 
-        else if (field.type === 'modal') {
+                rowHeight:
+                    field.layout?.rowHeight ??
+                    3,
 
-            if (Array.isArray(displayValue)) {
-                displayValue =
-                    `${displayValue.length} items`;
-            } else if (
-                displayValue !== null &&
-                typeof displayValue === 'object'
-            ) {
-                displayValue = 'Configured';
-            } else {
-                displayValue =
-                    displayValue ?? '';
-            }
-        }
+                render: (parent) => {
 
-        // INPUT FIELDS
+                    let displayValue =
+                        state[field.name] ?? '';
 
-        else {
-            displayValue = String(displayValue);
+                    /*
+                     * SELECT
+                     */
+                    if (field.type === 'select') {
 
-            if (focused) {
+                        const option =
+                            field.options.find(
+                                option =>
+                                    option.value ===
+                                    displayValue
+                            );
 
-                const cur =
-                    state.cursor[field.name] ??
-                    displayValue.length;
+                        displayValue =
+                            option?.label ??
+                            'Select an option ⬆/⬇ | Aa ';
+                    }
 
-                displayValue =
-                    displayValue.slice(0, cur) +
-                    '|' +
-                    displayValue.slice(cur);
-            }
-        }
+                    /*
+                     * MODAL
+                     */
+                    else if (
+                        field.type === 'modal'
+                    ) {
 
-        const fieldBox = blessed.box({
-            parent: form,
-            top: 2 + index * 3,
-            left: 2,
-            width: '90%',
-            height: 3,
-            border: {
-                type: 'line'
-            },
-            label: `${field.label}`,
-            content: focused ? `> ${displayValue}` : ` ${displayValue}`
-        });
+                        if (
+                            Array.isArray(
+                                displayValue
+                            )
+                        ) {
 
-        if (focused) {
-            field.style = {
-                border: {
-                    fg: 'green'
+                            displayValue =
+                                `${displayValue.length} items | Press Enter`;
+
+                        } else if (
+                            displayValue !== null &&
+                            typeof displayValue ===
+                            'object'
+                        ) {
+
+                            displayValue =
+                                'Configured';
+
+                        } else {
+
+                            displayValue =
+                                displayValue ?? '';
+                        }
+                    }
+
+                    /*
+                     * INPUT
+                     */
+                    else {
+
+                        displayValue =
+                            String(displayValue);
+
+                        if (focused) {
+
+                            const cur =
+                                state.cursor[
+                                field.name
+                                ] ??
+                                displayValue.length;
+
+                            displayValue =
+                                displayValue.slice(
+                                    0,
+                                    cur
+                                ) +
+                                '|' +
+                                displayValue.slice(
+                                    cur
+                                );
+                        }
+                    }
+
+                    const fieldBox =
+                        blessed.box({
+
+                            parent,
+
+                            top: 0,
+                            left: 0,
+
+                            width: '100%',
+                            height: 3,
+
+                            border: {
+                                type: 'line'
+                            },
+
+                            label:
+                                ` ${field.label} `,
+
+                            content:
+                                focused
+                                    ? `> ${displayValue}`
+                                    : ` ${displayValue}`
+                        });
+
+                    if (focused) {
+
+                        fieldBox.style = {
+                            border: {
+                                fg: 'green'
+                            }
+                        };
+                    }
                 }
-            }
+            };
         }
+    );
 
-        });
-    }
+    renderGrid(
+        form,
+        {
+            columns: 12,
+            gap: 1,
+            children
+        }
+    );
+
+    return form;
+}
