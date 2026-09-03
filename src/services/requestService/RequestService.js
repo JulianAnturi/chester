@@ -3,6 +3,7 @@ import RequestRepository from '../../repositories/RequestRepository.js';
 import HeaderRepository from '../../repositories/HeaderRepository.js';
 import ParamRepository from '../../repositories/ParamRepository.js';
 import BodyRepository from '../../repositories/BodyRepository.js';
+import AuthorizationRepository from '../../repositories/AuthorizationRepository.js';
 
 export default class RequestService {
   /**
@@ -14,35 +15,38 @@ export default class RequestService {
    * @param RequestTagRepository [repositories.tag]
    */
   constructor(
+    db,
     repositories = null,
 
   ) {
+    this.db = db;
     this.repositories = repositories;
   }
 
   //DUPLICATE REQUEST
-
   /**
+   * 
    * Duplicates an existing request and all its associated records.
    * @param {Object} db - Database instance with transaction support.
    * @param {string|number} requestId - ID of the request to duplicate.
    * @returns {Object} The duplicated request object.
    * @throws {Error} If the original request is not found.
    */
-  duplicateRequest(db, requestId) {
-    //TODO: add copyTable to auth.
-    const transaction = db.transaction(() => {
+  duplicateRequest(requestId) {
+    const transaction = this.db.transaction(() => {
       // Use injected repositories if provided, otherwise create new ones
-      const requestRepo = this.repositories?.request ?? new RequestRepository(db);
-      const reqTagRepo = this.repositories?.tag ?? new RequestTagRepository(db);
-      const headerRepo = this.repositories?.header ?? new HeaderRepository(db);
-      const paramRepo = this.repositories?.param ?? new ParamRepository(db);
-      const bodyRepo = this.repositories?.body ?? new BodyRepository(db);
+      const authRepo = this.repositories?.authorizations ?? new AuthorizationRepository(this.db);
+      const requestRepo = this.repositories?.request ?? new RequestRepository(this.db);
+      const reqTagRepo = this.repositories?.tag ?? new RequestTagRepository(this.db);
+      const headerRepo = this.repositories?.header ?? new HeaderRepository(this.db);
+      const paramRepo = this.repositories?.param ?? new ParamRepository(this.db);
+      const bodyRepo = this.repositories?.body ?? new BodyRepository(this.db);
 
       const duplicatedRequest = this.#copyRequest(requestRepo, requestId);
       const newRequestId = duplicatedRequest.id;
 
       this.#copyTags(reqTagRepo, requestId, newRequestId);
+      this.#copyTable(authRepo, requestId, newRequestId);
       this.#copyTable(headerRepo, requestId, newRequestId);
       this.#copyTable(paramRepo, requestId, newRequestId);
       this.#copyTable(bodyRepo, requestId, newRequestId);
@@ -127,9 +131,9 @@ export default class RequestService {
    * @returns {Object} The new request object.
    * @throws {Error} If request or its relations are wrong.
    */
-  createRequest(db, state) {
+  createRequest(state) {
 
-    const transaction = db.transaction((state) => {
+    const transaction = this.db.transaction((state) => {
       try {
 
         const request = {
@@ -144,7 +148,7 @@ export default class RequestService {
         const headers = state.headers ?? [];
         const params = state.params ?? [];
         const body = state.body ?? [];
-        const requestRepo = this.repositories?.request ?? new RequestRepository(db);
+        const requestRepo = this.repositories?.request ?? new RequestRepository(this.db);
         const newRequest = requestRepo.create({ ...request, created_at: date, updated_at: date });
         const requestId = newRequest.id;
 
@@ -152,25 +156,24 @@ export default class RequestService {
         const relations = [
           {
             items: headers,
-            repository: this.repositories?.headers ?? new HeaderRepository(db)
+            repository: this.repositories?.headers ?? new HeaderRepository(this.db)
           },
           {
             items: params,
-            repository: this.repositories?.params ?? new ParamRepository(db)
+            repository: this.repositories?.params ?? new ParamRepository(this.db)
           },
           {
             items: body,
-            repository: this.repositories?.body ?? new BodyRepository(db)
+            repository: this.repositories?.body ?? new BodyRepository(this.db)
           }
         ];
 
         relations.forEach(({ items, repository }) => {
 
-          this.#saveRelatedItems(db, items, requestId, repository);
+          this.#saveRelatedItems(items, requestId, repository);
         });
         return { success: true, message: 'Request created successfully' };
       } catch (error) {
-        throw new Error(error);
 
         return { success: false, message: error.message };
       }
@@ -184,29 +187,40 @@ export default class RequestService {
 
   /**
    * Creates relatives tables to Request.
-   * @param {Object} db - Database instance with transaction support.
-   * @param {Array} items - an array with multi object to create in db.
+   * @param {Object} this.db - Database instance with transaction support.
+   * @param {Array} items - an array with multi object to create in this.db.
    * @param {String} requestId - id of Request to add relative tables.
    * @param {Array} params - an Array with some params to create.
    * @param {any} repository - Repository to execute create function.
    */
-  #saveRelatedItems(db, items, requestId, repository) {
+  #saveRelatedItems(items, requestId, repository, isEditing = false) {
 
     if (this.#arrayIsEmpty(items))
       return;
     const now = new Date().toISOString();
+    if (!isEditing) {
 
-    items.forEach(item => {
-      repository.create({
-        ...item,
-        request_id: requestId,
-        created_at: now,
-        updated_at: now
+      items.forEach(item => {
+        repository.create({
+          ...item,
+          request_id: requestId,
+          created_at: now,
+          updated_at: now
+        });
       });
-    });
+    } else {
 
-
+      items.forEach(item => {
+        repository.update(item.id, {
+          ...item,
+          request_id: requestId,
+          created_at: now,
+          updated_at: now
+        });
+      });
+    }
   }
+
   /**
    * check if an array is empty
    * @param {Array} array - array to evaluate
@@ -214,5 +228,99 @@ export default class RequestService {
    */
   #arrayIsEmpty(array) {
     return array.length === 0 ? true : false;
+
+  }
+
+  //EDIT REQUEST
+  /**
+   * Edits an existing Request and all its associated records.  
+   * @param {Object} db - Database instance with transaction support.
+   * @param {Object} data - a request Object to edit.
+   * @returns {Object} The updated request object.
+   * @throws {Error} If request or its relations are wrong.
+   */
+  editRequest(data) {
+
+    const transaction = this.db.transaction((data) => {
+
+      try {
+        const requestId = data?.id;
+        const request = {
+          'name': data?.name,
+          'description': data?.description,
+          'url': data?.url,
+          'method': data?.method,
+          'folder_id': data?.folder_id
+        }
+
+        const date = new Date().toISOString();
+        const headers = data?.headers ?? [];
+        const params = data?.params ?? [];
+        const body = data?.body ?? [];
+        const requestRepo = this.repositories?.request ?? new RequestRepository(this.db);
+        requestRepo.update(requestId, { ...request, updated_at: date });
+
+        const relations = [
+          {
+            items: headers,
+            repository: this.repositories?.headers ?? new HeaderRepository(this.db)
+          },
+          {
+            items: params,
+            repository: this.repositories?.params ?? new ParamRepository(this.db)
+          },
+          {
+            items: body,
+            repository: this.repositories?.body ?? new BodyRepository(this.db)
+          }
+        ];
+
+        relations.forEach(({ items, repository }) => {
+          this._updateRelatedItems(items, requestId, repository);
+        });
+        return { success: true, message: 'Request updated successfully' };
+      } catch (error) {
+
+        return { success: false, message: error.message };
+      }
+    });
+    const result = transaction(data);
+    return result;
+  }
+
+  /**
+   * Updates related items for a Request.
+   * @param {Object} this.db - Database instance with transaction support.
+   * @param {Array} items - an array with multi object to update in this.db.
+   * @param {String} requestId - id of Request to add relative tables.
+   * @param {Array} params - an Array with some params to create.
+   * @param {any} repository - Repository to execute create function.
+   */
+  _updateRelatedItems(items = [], requestId, repository) {
+    const now = new Date().toISOString();
+    const existingItems = repository.findByRequest(requestId);
+
+    const incomingIdArray = items
+      .filter(item => item.id)
+      .map(item => item.id);
+
+    const incomingIds = new Set(incomingIdArray);
+
+    existingItems.forEach(existing => {
+      if (!incomingIds.has(existing.id)) {
+        repository.delete(existing.id);
+      }
+    });
+
+    items.forEach(item => {
+      if (item.id) {
+        if (repository.constructor.name === 'HeaderRepository' ||
+          repository.constructor.name === 'ParamRepository') {
+        }
+        repository.update(item.id, { ...item, updated_at: now });
+      } else {
+        repository.create({ ...item, request_id: requestId, created_at: now, updated_at: now });
+      }
+    });
   }
 }

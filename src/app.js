@@ -41,8 +41,8 @@ export default function createApp() {
     }
 
     const services = {
-        request: new RequestService(repositories,),
-        httpClient: new HttpClient()
+        request: new RequestService(db,repositories),
+        httpClient: new HttpClient(db)
     }
 
     const screen = blessed.screen({
@@ -66,11 +66,11 @@ export default function createApp() {
         const view = viewManager.current();
 
         if (!view) return;
-        if (!view.handlesOwnInput()) {
+        if (!view?.handlesOwnInput()) {
             view.handleKey(ch, key);
         }
 
-        if (viewManager.current() === view && !view.handlesOwnRendering()) {
+        if (viewManager.current() === view && !view?.handlesOwnRendering()) {
             viewManager.render();
         }
     });
